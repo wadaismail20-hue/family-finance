@@ -2380,10 +2380,14 @@
 
       <div id="goalsListBox"></div>
 
-      <div class="section-row" style="margin-top:18px;">
+      <div class="section-row" style="margin-top:18px;gap:8px;flex-wrap:wrap;">
         <h2 class="section-title">Active Loans (Bank Jago)</h2>
-        <span class="pct-pill lavender" id="debtTotalBadge">Rp0</span>
+        <div style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="pct-pill lavender" id="debtTotalBadge">Rp0</span>
+          <button type="button" class="section-link accent" id="btnAddLoan" onclick="openLoanModal(null)">+ Loan</button>
+        </div>
       </div>
+      <div class="sync-note" id="loansSyncStatus" style="margin:-4px 0 8px 2px;text-align:left;"></div>
       <div class="dark-list" id="debtList"></div>
     </section>
 
@@ -2774,6 +2778,48 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="loanModal" role="dialog" aria-modal="true" aria-labelledby="loanModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="loanModalTitle">Add Active Loan</h3>
+        <button class="close-btn" id="closeLoan" type="button">×</button>
+      </div>
+      <p class="muted" id="loanModalDesc" style="margin-top:0;margin-bottom:12px;">
+        Track your active installments and remaining balance.
+      </p>
+      <form id="loanForm">
+        <input id="lKey" type="hidden" />
+        <div class="field">
+          <label for="lName">Loan Name / ID</label>
+          <input id="lName" type="text" placeholder="e.g. Pinjaman#8045" required />
+        </div>
+        <div class="field">
+          <label for="lBalance">Remaining Balance (Rp)</label>
+          <input id="lBalance" type="number" inputmode="numeric" min="0" placeholder="10680928" required />
+        </div>
+        <div class="field">
+          <label for="lInstallment">Monthly Installment (Rp)</label>
+          <input id="lInstallment" type="number" inputmode="numeric" min="0" placeholder="1068093" required />
+        </div>
+        <div class="field">
+          <label for="lPaymentsLeft">Payments Left</label>
+          <input id="lPaymentsLeft" type="number" inputmode="numeric" min="0" placeholder="10" required />
+        </div>
+        <div class="field">
+          <label for="lDueDate">Due Date (optional)</label>
+          <input id="lDueDate" type="text" placeholder="e.g. 3 Jan 2027" />
+        </div>
+        <div class="field">
+          <label for="lFinalMonth">Final Month (optional)</label>
+          <input id="lFinalMonth" type="text" placeholder="e.g. Sep 2027" />
+        </div>
+        <button class="btn" id="btnSubmitLoan" type="submit">Save Loan</button>
+        <button class="btn btn-outline hide" id="btnDeleteLoan" type="button" style="margin-top:8px;color:var(--danger);border-color:rgba(251,113,133,0.35);">Delete Loan</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2787,6 +2833,7 @@
     const STORAGE_CUSTOM_CATS_KEY = 'ff_custom_categories_v1';
     const STORAGE_CAT_RULES_KEY = 'ff_category_rules_v1';
     const STORAGE_TX_CAT_OVERRIDES_KEY = 'ff_tx_cat_overrides_v1';
+    const STORAGE_LOANS_KEY = 'ff_active_loans_v1';
 
     const BALANCE_THEMES = {
       obsidian: {
@@ -3076,6 +3123,9 @@
       analyticsActiveIdx: null,
       savingGoals: [],
       goalsRemote: false,
+      activeLoans: [],
+      loansRemote: false,
+      lastSyncAt: 0,
       balanceCards: [],
       balanceCardsRemote: false,
       mainTopUps: [],
@@ -3400,6 +3450,17 @@
         state.categoryRulesRemote = false;
       }
 
+      if (Array.isArray(raw.activeLoans)) {
+        state.activeLoans = normalizeLoans(raw.activeLoans);
+        state.loansRemote = true;
+        saveLocalLoans(state.activeLoans);
+      } else {
+        const localLoans = loadLocalLoans();
+        const legacyLoans = raw.debt && Array.isArray(raw.debt.jagoLoans) ? raw.debt.jagoLoans : [];
+        state.activeLoans = localLoans !== null ? localLoans : normalizeLoans(legacyLoans);
+        state.loansRemote = false;
+      }
+
       if (state.categoryRulesRemote) {
         const cleaned = {};
         const existingOverrides = loadLocalTxOverrides();
@@ -3443,18 +3504,25 @@
       };
     }
 
-    async function loadDashboard(cycle) {
+    async function loadDashboard(cycle, silent = false) {
       const apiUrl = getApiUrl();
       const pin = getPin();
       if (!apiUrl || !pin) {
-        setAuthPrompt();
-        openAuthModal(false);
+        if (!silent) {
+          setAuthPrompt();
+          openAuthModal(false);
+        }
         return;
       }
 
-      setLoading('Syncing with Monthly Budgeting...');
+      if (!silent) {
+        setLoading('Syncing with Monthly Budgeting...');
+      } else {
+        $('btnHeaderRefresh').classList.add('spinning');
+      }
+
       const selected = cycle !== undefined ? cycle : state.activeCycle;
-      const qs = new URLSearchParams({ action: 'dashboard', token: pin });
+      const qs = new URLSearchParams({ action: 'dashboard', token: pin, _t: String(Date.now()) });
       if (selected) qs.set('cycle', selected);
 
       try {
@@ -3464,16 +3532,20 @@
         }
         state.data = normalizeData(res.data || res);
         state.activeCycle = state.data.activeCycle;
+        state.lastSyncAt = Date.now();
         state.analyticsActiveIdx = null;
         $('statusArea').innerHTML = '';
         $('btnHeaderRefresh').classList.remove('spinning');
         $('homeContent').classList.remove('hide');
         renderAll();
       } catch (err) {
-        if (err && err.name === 'AbortError') {
-          setError('Connection timed out (>15 seconds). Please tap Retry.');
-        } else {
-          setError((err && err.message) || 'Unable to reach Google Apps Script.');
+        $('btnHeaderRefresh').classList.remove('spinning');
+        if (!silent) {
+          if (err && err.name === 'AbortError') {
+            setError('Connection timed out (>15 seconds). Please tap Retry.');
+          } else {
+            setError((err && err.message) || 'Unable to reach Google Apps Script.');
+          }
         }
       }
     }
@@ -3685,8 +3757,8 @@
       } catch (err) {
         const rawMsg = String((err && err.message) || '');
         const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
-        if (wasRemote && isCorsOrNet) {
-          setTimeout(() => { loadDashboard(); }, 1800);
+        if (isCorsOrNet) {
+          setTimeout(() => { loadDashboard(undefined, true); }, 1600);
           return { ok: false, corsPending: true };
         }
         return { ok: false, localOnly: true };
@@ -4114,8 +4186,8 @@
       } catch (err) {
         const rawMsg = String((err && err.message) || '');
         const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
-        if (wasRemote && isCorsOrNet) {
-          setTimeout(() => { loadDashboard(); }, 1800);
+        if (isCorsOrNet) {
+          setTimeout(() => { loadDashboard(undefined, true); }, 1600);
           return { ok: false, corsPending: true };
         }
         return { ok: false, localOnly: true };
@@ -5253,25 +5325,160 @@
         }).join('');
       }
 
-      // Active Loans (Bank Jago)
-      const d = state.data;
-      const debt = d && d.debt;
-      const loans = (debt && (debt.jagoLoans || debt.activeLoans || debt.loans)) || [];
-      const totalBal = debt && debt.totalJagoBalance != null
-        ? Number(debt.totalJagoBalance)
-        : loans.reduce((a, l) => a + (Number(l.balance ?? l.sisa) || 0), 0);
+      // Active Loans (Bank Jago) — editable & synced via Active Loans sheet tab (falls back to Debt & Payoff Schedule)
+      const allLoans = Array.isArray(state.activeLoans) ? state.activeLoans : [];
+      const visibleLoans = allLoans.filter(l => (Number(l.balance) || 0) > 0 || (Number(l.paymentsLeft) || 0) > 0);
+      const hiddenPaidCount = allLoans.length - visibleLoans.length;
+      const totalBal = visibleLoans.reduce((sum, l) => sum + Math.max(0, Number(l.balance) || 0), 0);
       $('debtTotalBadge').textContent = formatRp(totalBal);
+      $('loansSyncStatus').textContent = state.loansRemote
+        ? 'Synced with Google Sheet (Active Loans).'
+        : 'Showing sheet schedule / local edits (update Code.gs v8 to sync edits across devices).';
 
-      $('debtList').innerHTML = loans.length ? loans.map(l => `
-        <div class="tx-row">
-          ${brandCircleHtml('jago')}
-          <div class="tx-info">
-            <div class="tx-name">${escapeHtml(l.id || l.nama || 'Bank Jago Loan')}</div>
-            <div class="tx-sub num">Monthly installment ${formatRp(l.installment || 0)} • ${escapeHtml(l.paymentsLeft ?? '-')} payments left</div>
-            <div class="tx-note">Due ${escapeHtml(formatShortDate(l.dueDate) || '-')}${l.finalMonth ? ` • Final ${escapeHtml(cleanCycleLabel(l.finalMonth))}` : ''}</div>
-          </div>
-          <div class="tx-amount">${formatRp(l.balance ?? l.sisa ?? 0)}</div>
-        </div>`).join('') : '<div class="empty-msg">No active loans found.</div>';
+      if (visibleLoans.length > 0) {
+        const rowsHtml = visibleLoans.map(l => {
+          const pLeft = l.paymentsLeft !== '' && l.paymentsLeft !== null && l.paymentsLeft !== undefined ? Number(l.paymentsLeft) : null;
+          const leftStr = pLeft !== null && !isNaN(pLeft) ? `${pLeft} left` : '-';
+          const dueStr = l.dueDate ? `Due ${escapeHtml(formatShortDate(l.dueDate) || l.dueDate)}` : '';
+          const finalStr = l.finalMonth ? `Final ${escapeHtml(cleanCycleLabel(l.finalMonth))}` : '';
+          const metaLine = [dueStr, finalStr].filter(Boolean).join(' • ');
+          return `
+            <div class="tx-row" style="flex-direction:column;align-items:stretch;gap:9px;">
+              <div style="display:flex;align-items:center;gap:12px;width:100%;">
+                ${brandCircleHtml('jago')}
+                <div class="tx-info">
+                  <div class="tx-name">${escapeHtml(l.id || 'Bank Jago Loan')}</div>
+                  <div class="tx-sub num">${formatRp(l.installment || 0)}/mo • ${escapeHtml(leftStr)}</div>
+                  ${metaLine ? `<div class="tx-note">${metaLine}</div>` : ''}
+                </div>
+                <div class="tx-amount">${formatRp(l.balance || 0)}</div>
+              </div>
+              <div class="goal-actions" style="margin-top:0;padding-top:0;border-top:0;">
+                <button type="button" class="btn-sm" onclick="editLoanByKey('${escapeHtml(l.key)}')">Edit</button>
+                <button type="button" class="btn-sm danger" onclick="deleteLoanByKey('${escapeHtml(l.key)}')">Delete</button>
+              </div>
+            </div>`;
+        }).join('');
+        const hiddenNote = hiddenPaidCount > 0
+          ? `<div class="zero-providers-note">${hiddenPaidCount} paid-off ${hiddenPaidCount === 1 ? 'loan' : 'loans'} hidden.</div>`
+          : '';
+        $('debtList').innerHTML = rowsHtml + hiddenNote;
+      } else {
+        $('debtList').innerHTML = '<div class="empty-msg">No active loans. Tap <strong>+ Loan</strong> to add one.</div>';
+      }
+    }
+
+    function normalizeLoans(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(l => l && typeof l === 'object' && String(l.id || l.nama || '').trim())
+        .map((l, idx) => {
+          const name = String(l.id || l.nama || '').trim();
+          const key = String(l.key || ('loan_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + idx)).trim();
+          return {
+            key,
+            id: name,
+            installment: Math.max(0, Number(l.installment) || 0),
+            dueDate: String(l.dueDate || '').trim(),
+            balance: Math.max(0, Number(l.balance ?? l.sisa) || 0),
+            paymentsLeft: l.paymentsLeft === '' || l.paymentsLeft === null || l.paymentsLeft === undefined ? 0 : Math.max(0, Number(l.paymentsLeft) || 0),
+            finalMonth: String(l.finalMonth || '').trim()
+          };
+        });
+    }
+
+    function loadLocalLoans() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOANS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? normalizeLoans(parsed) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalLoans(list) {
+      try {
+        localStorage.setItem(STORAGE_LOANS_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    function openLoanModal(prefill) {
+      const isEdit = prefill && prefill.key;
+      $('loanModalTitle').textContent = isEdit ? 'Edit Active Loan' : 'Add Active Loan';
+      $('btnSubmitLoan').textContent = isEdit ? 'Update Loan' : 'Save Loan';
+      $('loanModalDesc').textContent = state.loansRemote
+        ? 'Synced with Google Sheet (Active Loans tab) across laptop & phone.'
+        : 'Track your active installments (local until Code.gs v8 is deployed).';
+      $('lKey').value = isEdit ? prefill.key : '';
+      $('lName').value = (prefill && prefill.id) || '';
+      $('lBalance').value = prefill && prefill.balance !== undefined ? prefill.balance : '';
+      $('lInstallment').value = prefill && prefill.installment !== undefined ? prefill.installment : '';
+      $('lPaymentsLeft').value = prefill && prefill.paymentsLeft !== undefined ? prefill.paymentsLeft : '';
+      $('lDueDate').value = (prefill && prefill.dueDate) || '';
+      $('lFinalMonth').value = (prefill && prefill.finalMonth) || '';
+      $('btnDeleteLoan').classList.toggle('hide', !isEdit);
+      $('loanModal').classList.add('open');
+    }
+
+    function editLoanByKey(key) {
+      const loan = (state.activeLoans || []).find(l => l.key === key);
+      if (!loan) return;
+      openLoanModal(loan);
+    }
+
+    async function sendLoanAction(action, loanPayload) {
+      const apiUrl = getApiUrl();
+      const pin = getPin();
+      if (!apiUrl || !pin) return { ok: false, localOnly: true };
+      try {
+        const res = await fetchWithTimeout(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: pin, ...loanPayload })
+        }, 15000);
+        if (res && res.ok !== false) {
+          const data = res.data || res;
+          if (data && Array.isArray(data.activeLoans)) {
+            state.activeLoans = normalizeLoans(data.activeLoans);
+            state.loansRemote = true;
+            saveLocalLoans(state.activeLoans);
+          }
+          return { ok: true, localOnly: false };
+        }
+        return { ok: false, localOnly: true };
+      } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
+        if (isCorsOrNet) {
+          setTimeout(() => { loadDashboard(undefined, true); }, 1600);
+          return { ok: false, corsPending: true };
+        }
+        return { ok: false, localOnly: true };
+      }
+    }
+
+    async function deleteLoanByKey(key) {
+      const loan = (state.activeLoans || []).find(l => l.key === key);
+      if (!loan) return;
+      if (!confirm(`Delete loan "${loan.id}"?`)) return;
+
+      const nextList = state.activeLoans.filter(l => l.key !== key);
+      state.activeLoans = nextList;
+      saveLocalLoans(state.activeLoans);
+      renderSaving();
+
+      const result = await sendLoanAction('deleteActiveLoan', { key, id: loan.id, loans: nextList });
+      renderSaving();
+      if (result.ok) {
+        showToast('Loan deleted from Google Sheet.');
+      } else if (result.corsPending) {
+        showToast('Removal sent — syncing...');
+      } else {
+        showToast('Loan deleted locally.');
+      }
     }
 
     function openGoalModal(prefill) {
@@ -5325,7 +5532,13 @@
           return { ok: true, localOnly: false };
         }
         return { ok: false, localOnly: true };
-      } catch {
+      } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
+        if (isCorsOrNet) {
+          setTimeout(() => { loadDashboard(undefined, true); }, 1600);
+          return { ok: false, corsPending: true };
+        }
         return { ok: false, localOnly: true };
       }
     }
@@ -5671,17 +5884,92 @@
     });
     $('ncIcon').addEventListener('input', renderNewCatSelectors);
 
+    // Active Loan modal bindings
+    $('closeLoan').addEventListener('click', () => $('loanModal').classList.remove('open'));
+    $('loanForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnSubmitLoan');
+      btn.disabled = true;
+      const existingKey = $('lKey').value.trim();
+      const isEdit = Boolean(existingKey);
+      btn.textContent = 'Saving...';
+
+      const loan = {
+        key: existingKey || ('loan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+        id: $('lName').value.trim(),
+        balance: Math.max(0, Number($('lBalance').value) || 0),
+        installment: Math.max(0, Number($('lInstallment').value) || 0),
+        paymentsLeft: Math.max(0, Number($('lPaymentsLeft').value) || 0),
+        dueDate: $('lDueDate').value.trim(),
+        finalMonth: $('lFinalMonth').value.trim()
+      };
+
+      const nextList = isEdit
+        ? (state.activeLoans || []).map(l => l.key === loan.key ? loan : l)
+        : [...(state.activeLoans || []), loan];
+
+      state.activeLoans = nextList;
+      saveLocalLoans(state.activeLoans);
+      $('loanModal').classList.remove('open');
+      renderSaving();
+
+      const result = await sendLoanAction(isEdit ? 'updateActiveLoan' : 'addActiveLoan', {
+        ...loan,
+        loans: nextList
+      });
+      renderSaving();
+      if (result.ok) {
+        showToast(isEdit ? 'Loan updated in Google Sheet!' : 'Loan saved to Google Sheet!');
+      } else if (result.corsPending) {
+        showToast('Saved — syncing with Google Sheet...');
+      } else {
+        showToast(isEdit ? 'Loan updated locally.' : 'Loan saved locally.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = isEdit ? 'Update Loan' : 'Save Loan';
+    });
+
+    $('btnDeleteLoan').addEventListener('click', () => {
+      const key = $('lKey').value.trim();
+      if (!key) return;
+      $('loanModal').classList.remove('open');
+      deleteLoanByKey(key);
+    });
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     }
 
-    // Seed local goals, extra balance cards, manual top-ups, categories & rules right away
+    // Auto-sync silently when switching back to the app on mobile or laptop (>20s since last sync)
+    function maybeAutoSync() {
+      if (!getPin() || !getApiUrl()) return;
+      if (document.querySelector('.modal-backdrop.open')) return;
+      if (Date.now() - (state.lastSyncAt || 0) > 20000) {
+        loadDashboard(undefined, true);
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') maybeAutoSync();
+    });
+    window.addEventListener('focus', maybeAutoSync);
+
+    // Seed local goals, extra balance cards, manual top-ups, categories, rules & loans right away
     state.savingGoals = loadLocalGoals();
     state.balanceCards = loadLocalBalances();
     state.mainTopUps = loadLocalMainTopUps();
     state.customCategories = loadLocalCustomCats();
     state.categoryRules = loadLocalCatRules();
     state.txCatOverrides = loadLocalTxOverrides();
+    state.activeLoans = loadLocalLoans() || [];
     renderSaving();
 
     loadDashboard();
