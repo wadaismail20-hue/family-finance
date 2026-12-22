@@ -878,14 +878,157 @@
       margin-top: 1px;
     }
 
+    .today-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .today-bar strong {
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .last-activity-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .last-activity-box strong {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .sheet-cta-btn {
+      margin-top: 12px;
+      border: 1px solid #cbd5e1;
+      background: #0b0d0c;
+      color: var(--lime);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* ANALYTICS SPENDING BREAKDOWN */
+    .seg-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .seg-piece {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .group-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .group-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+
+    .group-row:active {
+      opacity: 0.72;
+    }
+
+    .group-row.active-row .group-title {
+      color: var(--lime);
+    }
+
+    .group-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .group-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .group-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .group-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .group-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .group-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .group-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .zero-providers-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
     /* WHITE OVERLAPPING BOTTOM SHEET (HOME) */
     .white-sheet {
       background: var(--sheet-bg);
       color: var(--sheet-text);
       border-radius: 28px 28px 0 0;
-      margin: 20px -18px 0;
+      margin: 8px -18px 0;
       padding: 12px 18px calc(114px + env(safe-area-inset-bottom));
-      min-height: 310px;
+      min-height: calc(100vh - 385px);
       box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
     }
 
@@ -1703,24 +1846,16 @@
           </button>
         </div>
 
-        <div class="section-row">
-          <h2 class="section-title" style="display:flex;align-items:center;">
-            <span>My Cards</span>
-            <span class="cards-count-badge" id="cardsCountBadge">0</span>
-          </h2>
-          <button type="button" class="section-link" id="btnCardsAction">+ Add</button>
-        </div>
-        <div class="cards-stack" id="cardsStack"></div>
-
         <div class="white-sheet">
           <div class="sheet-handle"></div>
-          <div class="section-row">
-            <h2 class="section-title" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-              <span>Latest Transactions</span>
-              <span id="homeFilterChip" class="filter-active-chip hide"></span>
-            </h2>
-            <button type="button" class="section-link" id="btnSeeAllTx">See all</button>
+          <div class="section-row" style="margin-bottom:10px;">
+            <div>
+              <h2 class="section-title">Today's Transactions</h2>
+              <div id="todayDateLabel" style="font-size:11.5px;color:#64748b;margin-top:2px;">Today</div>
+            </div>
+            <button type="button" class="section-link" id="btnSeeAllTx">See all ›</button>
           </div>
+          <div id="todaySummaryBar" class="today-bar hide"></div>
           <div class="tx-list" id="homeTxList"></div>
         </div>
       </div>
@@ -1836,7 +1971,22 @@
         </span>
       </button>
 
-      <div class="section-row">
+      <div class="dark-card">
+        <div class="section-row" style="margin-bottom:10px;">
+          <h2 class="section-title">Spending Breakdown</h2>
+          <span class="muted" style="font-size:11px;">Tap to filter</span>
+        </div>
+        <div class="seg-bar" id="analyticsSegBar"></div>
+        <div id="analyticsGroupRows"></div>
+      </div>
+
+      <div class="section-row" style="margin-top:6px;">
+        <h2 class="section-title">By Provider / Merchant</h2>
+        <span class="muted" style="font-size:11px;">No double-count</span>
+      </div>
+      <div class="dark-list" id="analyticsProviderList"></div>
+
+      <div class="section-row" style="margin-top:6px;">
         <h2 class="section-title">Transactions History</h2>
         <span class="muted num" id="analyticsTxCount">0 txns</span>
       </div>
@@ -2842,7 +2992,6 @@
       const d = state.data;
       if (!d) return;
 
-      const cycleShort = d.activeCycle === 'ALL' ? 'All Cycles' : cleanCycleLabel(d.activeCycle);
       $('updatedAt').textContent = `Updated ${d.updatedAt || 'just now'}`;
 
       const sel = $('cycleSelect');
@@ -2851,59 +3000,9 @@
         return `<option value="${escapeHtml(c)}" ${c === d.activeCycle ? 'selected' : ''}>${escapeHtml(lbl)} Cycle</option>`;
       }).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>All Cycles</option>`;
 
-      // Balance Cards Carousel (Main Balance + any extra user balance cards)
+      // Home displays Balance Cards ONLY (Main Balance + any extra balance cards)
       renderBalanceCards();
       renderPrivacyIcon();
-
-      // My Cards — Vertical Apple Wallet-style Card Stack
-      const stats = getProviderStats(d.transactions);
-      const baseKeys = stats.other.total > 0 ? [...CARD_ORDER, 'other'] : [...CARD_ORDER];
-      const hasAnySpend = baseKeys.some(k => stats[k].total > 0);
-      const visibleKeys = hasAnySpend
-        ? baseKeys.sort((a, b) => stats[a].total - stats[b].total)
-        : [...baseKeys].reverse();
-
-      $('cardsCountBadge').textContent = `${visibleKeys.length}`;
-      $('cardsStack').innerHTML = visibleKeys.map((k, idx) => {
-        const st = stats[k];
-        const b = BRANDS[k];
-        const isLast = idx === visibleKeys.length - 1;
-        const isSelected = state.homeCardFilter === k;
-        const isOpen = isSelected || isLast;
-        const dimClass = st.total === 0 && !isSelected ? ' dimmed' : '';
-        const selClass = isSelected ? ' selected' : '';
-        const expClass = isSelected ? ' expanded' : '';
-        const openClass = isOpen ? ' is-open' : '';
-        const txnText = `${st.count} ${st.count === 1 ? 'txn' : 'txns'}`;
-        return `
-          <div class="vcard${dimClass}${selClass}${expClass}${openClass}" data-card-key="${k}" style="background:${b.gradient};z-index:${idx + 1};" onclick="toggleHomeCardFilter('${k}')" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
-            ${cardWaveSvg(idx)}
-            <div class="vcard-inner">
-              <div class="vcard-top">
-                <div class="vcard-chip-wrap">
-                  <span class="vcard-chip"></span>
-                  <span class="vcard-provider">${escapeHtml(b.label)}</span>
-                </div>
-                <div class="vcard-top-right">
-                  <span class="vcard-peek-amt">${formatRp(st.total)}</span>
-                  <span class="vcard-badge">${escapeHtml(b.badge)}</span>
-                </div>
-              </div>
-              <div class="vcard-number">••••  ••••  ••••  ${escapeHtml(b.code)}</div>
-              <div class="vcard-bottom">
-                <div>
-                  <div class="vcard-lbl">Spent</div>
-                  <div class="vcard-amt">${formatRp(st.total)}</div>
-                </div>
-                <div class="vcard-meta-right">
-                  <div class="vcard-lbl">Txns</div>
-                  <div class="vcard-txn-val">${txnText}</div>
-                  <div class="vcard-cycle">${escapeHtml(cycleShort)}</div>
-                </div>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
 
       renderHomeTransactions();
 
@@ -2917,31 +3016,6 @@
       renderSaving();
       renderAnalytics();
       switchTab(state.activeTab);
-    }
-
-    function syncCardsStackClasses() {
-      const stack = $('cardsStack');
-      if (!stack || !state.data) return;
-      const stats = getProviderStats(state.data.transactions);
-      const cards = stack.querySelectorAll('.vcard');
-      cards.forEach((el, idx) => {
-        const key = el.dataset.cardKey;
-        const isLast = idx === cards.length - 1;
-        const isSelected = state.homeCardFilter === key;
-        const isOpen = isSelected || isLast;
-        const total = (stats[key] && stats[key].total) || 0;
-        el.classList.toggle('selected', isSelected);
-        el.classList.toggle('expanded', isSelected);
-        el.classList.toggle('is-open', isOpen);
-        el.classList.toggle('dimmed', total === 0 && !isSelected);
-        el.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      });
-    }
-
-    function toggleHomeCardFilter(key) {
-      state.homeCardFilter = state.homeCardFilter === key ? 'ALL' : key;
-      syncCardsStackClasses();
-      renderHomeTransactions();
     }
 
     function buildTxRowHtml(t) {
@@ -2961,28 +3035,62 @@
         </div>`;
     }
 
+    function getTxDateKey(val) {
+      const dt = parseTxDate(val);
+      return dt ? dt.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) : '';
+    }
+
     function renderHomeTransactions() {
       const d = state.data;
       if (!d) return;
 
-      const chip = $('homeFilterChip');
-      if (state.homeCardFilter !== 'ALL') {
-        const b = BRANDS[state.homeCardFilter] || BRANDS.other;
-        chip.textContent = `${b.label} ×`;
-        chip.classList.remove('hide');
-      } else {
-        chip.classList.add('hide');
-      }
-
-      const filtered = d.transactions.filter(t => {
-        if (state.homeCardFilter === 'ALL') return true;
-        return classifyTransaction(t) === state.homeCardFilter;
+      const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      const todayPretty = new Date().toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        timeZone: 'Asia/Jakarta'
       });
+      $('todayDateLabel').textContent = todayPretty;
 
-      const shown = filtered.slice(0, 10);
-      $('homeTxList').innerHTML = shown.length
-        ? shown.map(buildTxRowHtml).join('')
-        : '<div class="empty-msg">No transactions for this card yet.</div>';
+      const todayTxs = d.transactions.filter(t => getTxDateKey(t.tanggal) === todayKey);
+      const summaryBar = $('todaySummaryBar');
+
+      if (todayTxs.length > 0) {
+        const todayTotal = todayTxs.reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
+        summaryBar.innerHTML = `
+          <span>Spent today • ${todayTxs.length} ${todayTxs.length === 1 ? 'txn' : 'txns'}</span>
+          <strong>${formatRp(todayTotal)}</strong>`;
+        summaryBar.classList.remove('hide');
+        $('homeTxList').innerHTML = todayTxs.map(buildTxRowHtml).join('');
+      } else {
+        summaryBar.classList.add('hide');
+
+        // Find the most recent transaction date to give helpful context without cluttering Home
+        const sorted = [...d.transactions]
+          .map(t => ({ t, dk: getTxDateKey(t.tanggal) }))
+          .filter(x => x.dk)
+          .sort((a, b) => b.dk.localeCompare(a.dk));
+        const latest = sorted[0];
+
+        const lastActivityHtml = latest
+          ? `<div class="last-activity-box" onclick="switchTab('transactions')" role="button" tabindex="0">
+               <div style="min-width:0;">
+                 <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.3px;opacity:0.75;margin-bottom:2px;">Last activity • ${escapeHtml(formatShortDate(latest.t.tanggal))}</div>
+                 <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>${escapeHtml(latest.t.deskripsi || '-')}</strong></div>
+               </div>
+               <strong style="white-space:nowrap;">${formatRp(latest.t.nominal)}</strong>
+             </div>`
+          : '';
+
+        $('homeTxList').innerHTML = `
+          <div class="empty-msg" style="padding:18px 8px 10px;">
+            <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:4px;">No spending today</div>
+            <div style="font-size:12.5px;color:#64748b;">Rp0 recorded on ${escapeHtml(todayPretty)}.</div>
+            ${lastActivityHtml}
+            <button type="button" class="sheet-cta-btn" onclick="switchTab('transactions')">View all transactions</button>
+          </div>`;
+      }
     }
 
     function filterByTag(tag) {
@@ -3030,10 +3138,36 @@
     }
 
     // ==================== ANALYTICS ====================
-    function matchesAnalyticsGroup(key, filter) {
+    const SPENDING_GROUPS = [
+      { key: 'loans', label: 'Loans & Bills', pill: 'Loans', color: '#b2b8ff', sub: 'Installments, utilities & bills' },
+      { key: 'ecommerce', label: 'E-Commerce', pill: 'E-Commerce', color: '#b4f34c', sub: 'Tokopedia, Shopee, Blibli' },
+      { key: 'ewallet', label: 'E-Wallet', pill: 'E-Wallet', color: '#5eead4', sub: 'Gojek / GoPay top-ups & rides' },
+      { key: 'banks', label: 'Banks & Direct', pill: 'Banks', color: '#94a3b8', sub: 'BCA, Jago, Sinarmas, BRI, Other' }
+    ];
+
+    // Strict mutually-exclusive purpose classifier built on top of classifyTransaction(tx)
+    function classifySpendingGroup(tx) {
+      const provider = classifyTransaction(tx);
+      if (provider === 'tokopedia' || provider === 'shopee' || provider === 'blibli') {
+        return 'ecommerce';
+      }
+      if (provider === 'gojek') {
+        return 'ewallet';
+      }
+      const hay = [
+        tx.kategori, tx.category,
+        tx.deskripsi, tx.description,
+        tx.catatan, tx.notes
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (/\b(loan|loan#|cicilan|installment|payoff|pinjaman|kpr|angsuran|tagihan|bill|bills|listrik|pln|internet|indihome|pdam|bpjs|rent|sewa)\b/i.test(hay)) {
+        return 'loans';
+      }
+      return 'banks';
+    }
+
+    function matchesAnalyticsGroup(tx, filter) {
       if (filter === 'ALL') return true;
-      const group = (BRANDS[key] && BRANDS[key].group) || 'other';
-      return group === filter;
+      return classifySpendingGroup(tx) === filter;
     }
 
     function smoothSvgPath(pts) {
@@ -3163,15 +3297,13 @@
 
       const filters = [
         { k: 'ALL', l: 'All' },
-        { k: 'bank', l: 'Bank' },
-        { k: 'ewallet', l: 'E-Wallet' },
-        { k: 'market', l: 'Market' }
+        ...SPENDING_GROUPS.map(g => ({ k: g.key, l: g.pill }))
       ];
       $('analyticsFilterPills').innerHTML = filters.map(f =>
         `<button type="button" class="filter-pill ${state.analyticsFilter === f.k ? 'active' : ''}" onclick="setAnalyticsFilter('${f.k}')">${f.l}</button>`
       ).join('');
 
-      const filtered = d.transactions.filter(t => matchesAnalyticsGroup(classifyTransaction(t), state.analyticsFilter));
+      const filtered = d.transactions.filter(t => matchesAnalyticsGroup(t, state.analyticsFilter));
       const filteredTotal = filtered.reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
       const activeFilterObj = filters.find(f => f.k === state.analyticsFilter) || filters[0];
 
@@ -3192,7 +3324,6 @@
       const totalPts = Math.max(1, keys.length);
       let series = keys.map((k, idx) => {
         running += byDate[k];
-        // Smooth wave-like baseline for visual clarity comparing cumulative spend vs even pace
         const basePace = ((idx + 1) / totalPts) * filteredTotal;
         return {
           key: k,
@@ -3231,7 +3362,7 @@
       const pctOfStart = d.kpi.saldoAwal > 0 ? Math.round((filteredTotal / d.kpi.saldoAwal) * 100) : 0;
       $('analyticsSpentSub').textContent = `${filtered.length} ${filtered.length === 1 ? 'tx' : 'txns'} • ${pctOfStart}% of start`;
 
-      // Highlight insight banner (top provider inside current filter)
+      // Highlight insight banner (top purpose group or provider inside active filter)
       const fStats = getProviderStats(filtered);
       let topKey = 'jago';
       let topVal = -1;
@@ -3251,6 +3382,76 @@
         $('analyticsInsightTitle').textContent = `${totalCyclePct}% of starting balance spent`;
         $('analyticsInsightSub').textContent = `Observation mode • ${d.metrics.daysLeft} days left in cycle`;
         $('analyticsInsightBtn').onclick = () => switchTab('transactions');
+      }
+
+      // Spending Breakdown Card (all cycle transactions grouped into 4 mutually-exclusive purpose groups)
+      const gStats = {};
+      SPENDING_GROUPS.forEach(g => { gStats[g.key] = { total: 0, count: 0 }; });
+      d.transactions.forEach(t => {
+        const gk = classifySpendingGroup(t);
+        gStats[gk].total += Number(t.nominal) || 0;
+        gStats[gk].count += 1;
+      });
+      const cycleTotal = Math.max(1, SPENDING_GROUPS.reduce((s, g) => s + gStats[g.key].total, 0));
+
+      const segHtml = SPENDING_GROUPS
+        .filter(g => gStats[g.key].total > 0)
+        .map(g => {
+          const pct = (gStats[g.key].total / cycleTotal) * 100;
+          return `<div class="seg-piece" style="width:${Math.max(3, pct).toFixed(1)}%;background:${g.color};" title="${escapeHtml(g.label)}: ${pct.toFixed(0)}%"></div>`;
+        }).join('');
+      $('analyticsSegBar').innerHTML = segHtml || '<div class="seg-piece" style="width:100%;background:rgba(255,255,255,0.08);"></div>';
+
+      $('analyticsGroupRows').innerHTML = SPENDING_GROUPS.map(g => {
+        const st = gStats[g.key];
+        const pct = st.total > 0 ? Math.round((st.total / cycleTotal) * 100) : 0;
+        const activeClass = state.analyticsFilter === g.key ? ' active-row' : '';
+        const toggleKey = state.analyticsFilter === g.key ? 'ALL' : g.key;
+        return `
+          <div class="group-row${activeClass}" onclick="setAnalyticsFilter('${toggleKey}')" role="button" tabindex="0">
+            <span class="group-dot" style="background:${g.color};"></span>
+            <div class="group-info">
+              <div class="group-title">${escapeHtml(g.label)}</div>
+              <div class="group-sub">${escapeHtml(g.sub)} • ${st.count} ${st.count === 1 ? 'txn' : 'txns'}</div>
+            </div>
+            <div class="group-right">
+              <div class="group-amt">${formatRp(st.total)}</div>
+              <div class="group-pct">${pct}%</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // By Provider / Merchant (active > 0 rows + muted footer for Rp0 tracked providers)
+      const allProvStats = getProviderStats(filtered);
+      const provKeys = [...CARD_ORDER, 'other'];
+      const activeProvs = provKeys
+        .filter(k => allProvStats[k].total > 0)
+        .sort((a, b) => allProvStats[b].total - allProvStats[a].total);
+      const zeroCoreProvs = CARD_ORDER
+        .filter(k => state.analyticsFilter === 'ALL' && allProvStats[k].total === 0)
+        .map(k => `${BRANDS[k].label} (${formatRp(0)})`);
+
+      if (activeProvs.length > 0) {
+        const provRowsHtml = activeProvs.map(k => {
+          const st = allProvStats[k];
+          const b = BRANDS[k];
+          const share = filteredTotal > 0 ? Math.round((st.total / filteredTotal) * 100) : 0;
+          return `
+            <div class="tx-row" style="cursor:pointer;" onclick="filterByTag('${k}')" role="button" tabindex="0">
+              ${brandCircleHtml(k)}
+              <div class="tx-info">
+                <div class="tx-name">${escapeHtml(b.label)}</div>
+                <div class="tx-sub">${escapeHtml(b.badge)} • ${st.count} ${st.count === 1 ? 'txn' : 'txns'} • ${share}%</div>
+              </div>
+              <div class="tx-amount">${formatRp(st.total)}</div>
+            </div>`;
+        }).join('');
+        const zeroNoteHtml = zeroCoreProvs.length
+          ? `<div class="zero-providers-note">Also tracked: ${escapeHtml(zeroCoreProvs.join(' • '))}</div>`
+          : '';
+        $('analyticsProviderList').innerHTML = provRowsHtml + zeroNoteHtml;
+      } else {
+        $('analyticsProviderList').innerHTML = '<div class="empty-msg">No spending for this filter.</div>';
       }
 
       // Transactions history
@@ -3480,24 +3681,17 @@
     $('btnSettings').addEventListener('click', () => openAuthModal(true));
     $('closeAuth').addEventListener('click', () => $('authModal').classList.remove('open'));
     $('cycleSelect').addEventListener('change', (e) => {
-      state.homeCardFilter = 'ALL';
       loadDashboard(e.target.value);
     });
     $('txSearch').addEventListener('input', renderTransactions);
     $('btnQuickAdd').addEventListener('click', openAddExpenseModal);
-    $('btnCardsAction').addEventListener('click', openAddExpenseModal);
     $('fabAdd').addEventListener('click', openAddExpenseModal);
     $('closeAdd').addEventListener('click', () => $('addModal').classList.remove('open'));
     $('btnAddGoal').addEventListener('click', () => openGoalModal(null));
     $('closeGoal').addEventListener('click', () => $('goalModal').classList.remove('open'));
     $('closeTopUp').addEventListener('click', () => $('topUpModal').classList.remove('open'));
-    $('homeFilterChip').addEventListener('click', () => {
-      state.homeCardFilter = 'ALL';
-      syncCardsStackClasses();
-      renderHomeTransactions();
-    });
     $('btnSeeAllTx').addEventListener('click', () => {
-      state.txFilter = state.homeCardFilter;
+      state.txFilter = 'ALL';
       renderFilterPills();
       renderTransactions();
       switchTab('transactions');
