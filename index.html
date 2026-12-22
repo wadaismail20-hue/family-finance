@@ -159,26 +159,64 @@
       background: var(--card);
     }
 
-    /* BANK CARDS */
+    /* BANK / PROVIDER CARDS */
     .bank-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
     .bank-card {
-      background: #FAFDFC;
+      background: #FFFFFF;
       border: 1px solid var(--border);
+      border-top: 4px solid var(--accent, var(--brand));
       border-radius: 16px;
-      padding: 12px;
+      padding: 12px 12px 13px;
+      box-shadow: 0 4px 14px rgba(9, 59, 50, 0.05);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    .bank-card:active { transform: scale(0.98); }
-    .bank-card-top {
+    .bank-card:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 8px rgba(9, 59, 50, 0.06);
+    }
+    .bank-card.dimmed { opacity: 0.55; }
+    .bank-card-header {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
       margin-bottom: 10px;
+    }
+    .bank-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+      min-width: 0;
+    }
+    .bank-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bank-amt {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.35px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .bank-tx {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
     }
     .brand-icon {
       width: 34px;
@@ -195,36 +233,6 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     }
     .brand-icon.sm { width: 38px; height: 38px; border-radius: 12px; }
-    .bank-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
-    .bank-tx { font-size: 10.5px; color: var(--muted); }
-    .bank-amt { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
-    .bank-bar {
-      height: 5px;
-      background: #E8EEEC;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-    .bank-bar-fill { height: 100%; border-radius: 999px; }
-
-    /* ROUTINE MERCHANT CHIPS */
-    .merchant-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .merchant-chip {
-      background: var(--bg);
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .merchant-chip:active { border-color: var(--brand); }
-    .merchant-chip .brand-icon { margin: 0 auto 6px; width: 32px; height: 32px; border-radius: 10px; }
-    .merchant-chip .m-name { font-size: 10.5px; font-weight: 700; color: var(--text); }
-    .merchant-chip .m-val { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* TRANSACTION LIST */
     .filter-pills {
@@ -569,14 +577,6 @@
         </h2>
         <div class="bank-grid" id="bankGrid"></div>
       </div>
-
-      <div class="card">
-        <h2 class="card-title">
-          <span>Recurring & Merchants</span>
-          <span class="small-pill">Auto-detect</span>
-        </h2>
-        <div class="merchant-row" id="merchantRow"></div>
-      </div>
     </section>
 
     <!-- TRANSACTIONS TAB -->
@@ -756,67 +756,83 @@
 
     // Brand visual configs (inline SVG marks, crisp & offline-safe)
     const BRANDS = {
-      bca: {
-        label: 'BCA', color: '#005BAC', bg: 'linear-gradient(135deg,#0066C0,#003E7E)',
-        svg: '<text x="50%" y="56%" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="system-ui">BCA</text>'
-      },
       jago: {
-        label: 'Bank Jago', color: '#F59E0B', bg: 'linear-gradient(135deg,#FFB000,#E56A17)',
+        label: 'Bank Jago', badge: 'Bank', color: '#F59E0B', bg: 'linear-gradient(135deg,#FFB000,#E56A17)',
         svg: '<text x="50%" y="57%" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="system-ui">jago</text>'
       },
+      bca: {
+        label: 'BCA', badge: 'Bank', color: '#005BAC', bg: 'linear-gradient(135deg,#0066C0,#003E7E)',
+        svg: '<text x="50%" y="56%" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="system-ui">BCA</text>'
+      },
       sinarmas: {
-        label: 'Sinarmas', color: '#E11D48', bg: 'linear-gradient(135deg,#E11D48,#9F1239)',
+        label: 'Sinarmas', badge: 'Bank', color: '#E11D48', bg: 'linear-gradient(135deg,#E11D48,#9F1239)',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="system-ui">SM</text>'
       },
       bri: {
-        label: 'BRI', color: '#00529C', bg: 'linear-gradient(135deg,#0068B5,#003B73)',
+        label: 'BRI', badge: 'Bank', color: '#00529C', bg: 'linear-gradient(135deg,#0068B5,#003B73)',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="system-ui">BRI</text>'
       },
       tokopedia: {
-        label: 'Tokopedia', color: '#03AC0E', bg: 'linear-gradient(135deg,#42B549,#03AC0E)',
+        label: 'Tokopedia', badge: 'Card / App', color: '#03AC0E', bg: 'linear-gradient(135deg,#42B549,#03AC0E)',
         svg: '<path d="M10 11h14v11a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V11z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="14.5" cy="17" r="2" fill="#fff"/><circle cx="19.5" cy="17" r="2" fill="#fff"/><path d="M14 11a3 3 0 0 1 6 0" fill="none" stroke="#fff" stroke-width="1.8"/>'
       },
+      gojek: {
+        label: 'Gojek', badge: 'E-Wallet', color: '#00AA13', bg: 'linear-gradient(135deg,#00C853,#008A0E)',
+        svg: '<circle cx="17" cy="17" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="17" cy="17" r="2.2" fill="#fff"/>'
+      },
       shopee: {
-        label: 'Shopee', color: '#EE4D2D', bg: 'linear-gradient(135deg,#FF6533,#EE4D2D)',
+        label: 'Shopee', badge: 'Marketplace', color: '#EE4D2D', bg: 'linear-gradient(135deg,#FF6533,#EE4D2D)',
         svg: '<path d="M10 11h14l-1.2 13H11.2L10 11z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 11a3.5 3.5 0 0 1 7 0" fill="none" stroke="#fff" stroke-width="1.8"/><text x="17" y="21" text-anchor="middle" fill="#fff" font-size="9" font-weight="800" font-family="system-ui">S</text>'
       },
       blibli: {
-        label: 'Blibli', color: '#0095DA', bg: 'linear-gradient(135deg,#00AEFF,#0078C8)',
+        label: 'Blibli', badge: 'Marketplace', color: '#0095DA', bg: 'linear-gradient(135deg,#00AEFF,#0078C8)',
         svg: '<text x="50%" y="58%" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="system-ui">B</text>'
       },
-      gojek: {
-        label: 'Gojek', color: '#00AA13', bg: 'linear-gradient(135deg,#00C853,#008A0E)',
-        svg: '<circle cx="17" cy="17" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="17" cy="17" r="2.2" fill="#fff"/>'
-      },
-      cash: {
-        label: 'Cash', color: '#0F5C4D', bg: 'linear-gradient(135deg,#1B8A73,#0F5C4D)',
+      other: {
+        label: 'Other', badge: 'Other', color: '#64748B', bg: 'linear-gradient(135deg,#64748B,#475569)',
         svg: '<rect x="8" y="11" width="18" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17" cy="17" r="2.5" fill="#fff"/>'
       }
     };
 
+    const PROVIDER_ORDER = ['jago', 'bca', 'sinarmas', 'bri', 'tokopedia', 'gojek', 'shopee', 'blibli'];
+
     function brandIconHtml(key, extraClass = '') {
-      const b = BRANDS[key] || BRANDS.cash;
+      const b = BRANDS[key] || BRANDS.other;
       return `<span class="brand-icon ${extraClass}" style="background:${b.bg}">
         <svg viewBox="0 0 34 34" width="100%" height="100%">${b.svg}</svg>
       </span>`;
     }
 
-    function detectBank(tx) {
-      const s = `${tx.metode || ''} ${tx.kategori || ''} ${tx.deskripsi || ''}`.toLowerCase();
-      if (s.includes('jago')) return 'jago';
-      if (s.includes('sinarmas')) return 'sinarmas';
-      if (s.includes('bri') || s.includes('tokopedia card')) return 'bri';
-      if (s.includes('bca') || s.includes('flazz') || s.includes('va')) return 'bca';
-      return 'cash';
-    }
+    // Strict mutually-exclusive classifier: every transaction maps to EXACTLY ONE bucket.
+    function classifyTransaction(tx) {
+      const hay = [
+        tx.kategori, tx.category,
+        tx.deskripsi, tx.description,
+        tx.metode, tx.method,
+        tx.catatan, tx.notes
+      ].filter(Boolean).join(' ').toLowerCase();
 
-    function detectMerchant(tx) {
-      const s = `${tx.deskripsi || ''} ${tx.kategori || ''} ${tx.catatan || ''}`.toLowerCase();
-      if (s.includes('tokopedia')) return 'tokopedia';
-      if (s.includes('shopee')) return 'shopee';
-      if (s.includes('blibli')) return 'blibli';
-      if (s.includes('gojek') || s.includes('gofood') || s.includes('gopay') || s.includes('goride') || s.includes('gocar')) return 'gojek';
-      return null;
+      // 1. Co-brand / Marketplace / E-Wallet priority
+      if (hay.includes('tokopedia')) {
+        return 'tokopedia';
+      } else if (hay.includes('gojek') || hay.includes('gopay') || hay.includes('dompet anak bangsa')) {
+        return 'gojek';
+      } else if (hay.includes('shopee')) {
+        return 'shopee';
+      } else if (hay.includes('blibli')) {
+        return 'blibli';
+      }
+      // 2. Bank fallback (only if none of the above matched)
+      else if (hay.includes('jago')) {
+        return 'jago';
+      } else if (hay.includes('sinarmas')) {
+        return 'sinarmas';
+      } else if (hay.includes('bca')) {
+        return 'bca';
+      } else if (hay.includes('bri')) {
+        return 'bri';
+      }
+      return 'other';
     }
 
     function getGoalVisual(name) {
@@ -1157,50 +1173,31 @@
       if (d.metrics.activeDaysWithTx > 0) metaParts.push(`${d.metrics.activeDaysWithTx} active days`);
       $('kpiMeta').textContent = metaParts.join(' • ');
 
-      // Spending by Bank
-      const bankKeys = ['bca', 'jago', 'sinarmas', 'bri', 'cash'];
-      const bankStats = {};
-      bankKeys.forEach(k => bankStats[k] = { total: 0, count: 0 });
+      // Spending by Bank / Provider (mutually exclusive: every tx counted exactly once)
+      const allKeys = [...PROVIDER_ORDER, 'other'];
+      const bucketStats = {};
+      allKeys.forEach(k => bucketStats[k] = { total: 0, count: 0 });
       d.transactions.forEach(tx => {
-        const bk = detectBank(tx);
-        bankStats[bk].total += Number(tx.nominal) || 0;
-        bankStats[bk].count += 1;
+        const key = classifyTransaction(tx);
+        bucketStats[key].total += Number(tx.nominal) || 0;
+        bucketStats[key].count += 1;
       });
-      const grand = Math.max(1, d.kpi.totalSpent);
-      const visibleBanks = bankKeys.filter(k => k !== 'cash' || bankStats[k].total > 0);
-      $('bankGrid').innerHTML = visibleBanks.map(k => {
-        const st = bankStats[k];
+      const visibleKeys = bucketStats.other.total > 0 ? allKeys : PROVIDER_ORDER;
+      $('bankGrid').innerHTML = visibleKeys.map(k => {
+        const st = bucketStats[k];
         const b = BRANDS[k];
-        const pct = Math.min(100, (st.total / grand) * 100);
+        const txLabel = `${st.count} ${st.count === 1 ? 'transaction' : 'transactions'}`;
+        const dimClass = st.total === 0 ? ' dimmed' : '';
         return `
-          <div class="bank-card" onclick="filterByTag('${k}')">
-            <div class="bank-card-top">
-              ${brandIconHtml(k)}
-              <div>
-                <div class="bank-name">${b.label}</div>
-                <div class="bank-tx">${st.count} tx</div>
-              </div>
+          <div class="bank-card${dimClass}" style="--accent:${b.color};" onclick="filterByTag('${k}')">
+            <div class="bank-card-header">
+              <div class="bank-name">${escapeHtml(b.label)}</div>
+              <span class="bank-pill">${escapeHtml(b.badge)}</span>
             </div>
             <div class="bank-amt">${formatRp(st.total)}</div>
-            <div class="bank-bar">
-              <div class="bank-bar-fill" style="width:${st.total > 0 ? Math.max(6, pct) : 0}%;background:${b.color};"></div>
-            </div>
+            <div class="bank-tx">${txLabel}</div>
           </div>`;
       }).join('');
-
-      // Recurring & Merchants
-      const merchantKeys = ['tokopedia', 'shopee', 'blibli', 'gojek'];
-      const mStats = { tokopedia: 0, shopee: 0, blibli: 0, gojek: 0 };
-      d.transactions.forEach(tx => {
-        const mk = detectMerchant(tx);
-        if (mk) mStats[mk] += Number(tx.nominal) || 0;
-      });
-      $('merchantRow').innerHTML = merchantKeys.map(k => `
-        <div class="merchant-chip" onclick="filterByTag('${k}')">
-          ${brandIconHtml(k)}
-          <div class="m-name">${BRANDS[k].label}</div>
-          <div class="m-val">${mStats[k] > 0 ? formatRpCompact(mStats[k]) : 'Rp0'}</div>
-        </div>`).join('');
 
       // Category options for Add Expense modal
       $('fKategori').innerHTML = d.categories.map(c =>
@@ -1221,17 +1218,19 @@
     }
 
     function renderFilterPills() {
+      const hasOther = state.data && state.data.transactions.some(t => classifyTransaction(t) === 'other');
       const filters = [
         { k: 'ALL', l: 'All' },
+        { k: 'jago', l: 'Bank Jago' },
         { k: 'bca', l: 'BCA' },
-        { k: 'jago', l: 'Jago' },
         { k: 'sinarmas', l: 'Sinarmas' },
         { k: 'bri', l: 'BRI' },
         { k: 'tokopedia', l: 'Tokopedia' },
+        { k: 'gojek', l: 'Gojek' },
         { k: 'shopee', l: 'Shopee' },
-        { k: 'blibli', l: 'Blibli' },
-        { k: 'gojek', l: 'Gojek' }
+        { k: 'blibli', l: 'Blibli' }
       ];
+      if (hasOther) filters.push({ k: 'other', l: 'Other' });
       $('txFilterPills').innerHTML = filters.map(f =>
         `<button class="pill ${state.txFilter === f.k ? 'active' : ''}" onclick="state.txFilter='${f.k}';renderFilterPills();renderTransactions();">${f.l}</button>`
       ).join('');
@@ -1242,23 +1241,22 @@
       if (!d) return;
       const q = ($('txSearch').value || '').toLowerCase().trim();
       const filtered = d.transactions.filter(t => {
-        const bk = detectBank(t);
-        const mk = detectMerchant(t);
-        if (state.txFilter !== 'ALL' && bk !== state.txFilter && mk !== state.txFilter) return false;
+        const key = classifyTransaction(t);
+        if (state.txFilter !== 'ALL' && key !== state.txFilter) return false;
         if (!q) return true;
-        return [t.deskripsi, t.kategori, t.metode, t.catatan, t.tanggal, BRANDS[bk].label, mk || '']
+        return [t.deskripsi, t.kategori, t.metode, t.catatan, t.tanggal, BRANDS[key].label]
           .some(v => String(v || '').toLowerCase().includes(q));
       });
       const sum = filtered.reduce((acc, t) => acc + (Number(t.nominal) || 0), 0);
       $('txSummary').textContent = `${filtered.length} ${filtered.length === 1 ? 'transaction' : 'transactions'} • Total ${formatRp(sum)}`;
       $('txList').innerHTML = filtered.length ? filtered.map(t => {
-        const iconKey = detectMerchant(t) || detectBank(t);
+        const key = classifyTransaction(t);
         return `
           <div class="tx-item">
-            ${brandIconHtml(iconKey, 'sm')}
+            ${brandIconHtml(key, 'sm')}
             <div class="tx-body">
               <div class="tx-desc">${escapeHtml(t.deskripsi || '-')}</div>
-              <div class="tx-meta">${escapeHtml(formatShortDate(t.tanggal))} • ${escapeHtml(BRANDS[detectBank(t)].label)} • ${escapeHtml(t.kategori)}</div>
+              <div class="tx-meta">${escapeHtml(formatShortDate(t.tanggal))} • ${escapeHtml(BRANDS[key].label)} • ${escapeHtml(t.kategori)}</div>
               ${t.catatan ? `<div class="tx-meta">${escapeHtml(t.catatan)}</div>` : ''}
             </div>
             <div class="tx-amt">${formatRp(t.nominal)}</div>
