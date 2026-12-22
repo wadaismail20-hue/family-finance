@@ -1643,13 +1643,23 @@
       overflow: hidden;
     }
 
+    .chart-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px 6px;
+      flex-wrap: wrap;
+    }
+
     .chart-legend {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 0 8px 6px;
+      gap: 12px;
+      padding: 0 6px 4px;
       font-size: 11px;
       color: var(--text-muted);
+      flex-wrap: wrap;
     }
 
     .legend-dot {
@@ -1658,10 +1668,48 @@
       height: 8px;
       border-radius: 50%;
       margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .legend-dash {
+      display: inline-block;
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed var(--lavender);
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .chart-stat-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 6px 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-stat-strip strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-stat-strip .pace-ok { color: var(--lime); font-weight: 700; }
+    .chart-stat-strip .pace-warn { color: #fb923c; font-weight: 700; }
+
+    @keyframes chartFade {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .analytics-svg {
       width: 100%;
+      animation: chartFade 0.22s ease;
       height: 196px;
       display: block;
       overflow: visible;
@@ -2359,11 +2407,18 @@
       </div>
 
       <div class="analytics-chart-card">
-        <div class="chart-legend">
-          <span><span class="legend-dot" style="background:var(--lime);"></span>Cumulative spent</span>
-          <span><span class="legend-dot" style="background:var(--lavender);"></span>Cycle pace</span>
+        <div class="chart-header-row">
+          <div class="chart-legend" id="analyticsChartLegend">
+            <span><span class="legend-dot" style="background:var(--lime);"></span>Cumulative spent</span>
+            <span><span class="legend-dash"></span>Ideal pace</span>
+          </div>
+          <div class="seg-switch" role="tablist" aria-label="Chart mode">
+            <button type="button" class="seg-switch-btn active" id="btnChartCum" onclick="setAnalyticsChartMode('cumulative')">Cumulative</button>
+            <button type="button" class="seg-switch-btn" id="btnChartDaily" onclick="setAnalyticsChartMode('daily')">Daily</button>
+          </div>
         </div>
         <div id="analyticsChartBox"></div>
+        <div id="analyticsChartStat" class="chart-stat-strip hide"></div>
       </div>
 
       <div class="summary-pair">
@@ -3015,6 +3070,7 @@
       homeCardFilter: 'ALL',
       txFilter: 'ALL',
       analyticsBreakdownMode: 'category',
+      analyticsChartMode: 'cumulative',
       analyticsCatFilter: 'ALL',
       analyticsFilter: 'ALL',
       analyticsActiveIdx: null,
@@ -4555,82 +4611,267 @@
       renderAnalytics();
     }
 
+    function setAnalyticsChartMode(mode) {
+      state.analyticsChartMode = mode === 'daily' ? 'daily' : 'cumulative';
+      renderAnalyticsChartOnly();
+    }
+
     function selectAnalyticsPoint(idx) {
       state.analyticsActiveIdx = idx;
       renderAnalyticsChartOnly();
     }
 
     let lastSeriesCache = [];
+    let lastChartMeta = { isIdealPace: false, avgDaily: 0, filteredTotal: 0 };
+
+    function parseYmdUtc(ymd) {
+      const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    }
+
+    function buildAnalyticsSeries(d, filtered, isAllFilter) {
+      const byDate = {};
+      let minYmd = '';
+      let maxYmd = '';
+      filtered.forEach(t => {
+        const dt = parseTxDate(t.tanggal);
+        const key = dt ? dt.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) : '';
+        if (!key) return;
+        byDate[key] = (byDate[key] || 0) + (Number(t.nominal) || 0);
+        if (!minYmd || key < minYmd) minYmd = key;
+        if (!maxYmd || key > maxYmd) maxYmd = key;
+      });
+
+      const filteredTotal = filtered.reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
+      if (!minYmd || !maxYmd) {
+        return { series: [], meta: { isIdealPace: false, avgDaily: 0, filteredTotal: 0 } };
+      }
+
+      const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      const activeCycle = d.activeCycle || '';
+      const isSingleCycle = Boolean(activeCycle && activeCycle !== 'ALL');
+
+      // Determine true calendar start & end dates (no dummy interpolation)
+      let startKey = minYmd;
+      let endKey = maxYmd;
+      if (isSingleCycle) {
+        // Compute cycle start date matching Code.gs (Des 2026 starts 22 Dec; others start 24th)
+        const monthMap = { jan:0, feb:1, mar:2, apr:3, mei:4, may:4, jun:5, jul:6, agu:7, aug:7, sep:8, okt:9, oct:9, nov:10, des:11, dec:11 };
+        const cleanLbl = cleanCycleLabel(activeCycle).toLowerCase().split(/\s+/);
+        if (cleanLbl.length === 2 && monthMap[cleanLbl[0]] !== undefined && /^\d{4}$/.test(cleanLbl[1])) {
+          const cy = Number(cleanLbl[1]);
+          const cm = monthMap[cleanLbl[0]];
+          const startDt = (cy === 2026 && cm === 11)
+            ? new Date(Date.UTC(2026, 11, 22))
+            : new Date(Date.UTC(cy, cm, 24));
+          const cStartKey = startDt.toISOString().slice(0, 10);
+          if (cStartKey < startKey) startKey = cStartKey;
+          // If today is within this cycle and after latest tx, extend timeline up to today
+          const endLimitDt = (cy === 2026 && cm === 11)
+            ? new Date(Date.UTC(2027, 0, 23))
+            : new Date(Date.UTC(cy, cm + 1, 23));
+          const endLimitKey = endLimitDt.toISOString().slice(0, 10);
+          if (todayKey >= startKey && todayKey <= endLimitKey && todayKey > endKey) {
+            endKey = todayKey;
+          }
+        }
+      }
+
+      const startUtc = parseYmdUtc(startKey);
+      const endUtc = parseYmdUtc(endKey);
+      const dayMs = 86400000;
+      const spanDays = Math.round((endUtc - startUtc) / dayMs) + 1;
+
+      const keys = [];
+      if (spanDays >= 1 && spanDays <= 45) {
+        for (let i = 0; i < spanDays; i++) {
+          keys.push(new Date(startUtc.getTime() + i * dayMs).toISOString().slice(0, 10));
+        }
+      } else {
+        // Multi-month / ALL cycles: plot actual transaction dates in chronological order
+        Object.keys(byDate).sort().forEach(k => keys.push(k));
+      }
+
+      const totalDaysInCycle = Math.max(1, (Number(d.metrics && d.metrics.daysElapsed) || 1) + (Number(d.metrics && d.metrics.daysLeft) || 0));
+      const effStartCash = Math.max(0, (Number(d.kpi && d.kpi.saldoAwal) || 0) + getCycleMainTopUpSum(activeCycle));
+      const useIdealPace = isAllFilter && isSingleCycle && effStartCash > 0;
+      const idealDailyRate = effStartCash / totalDaysInCycle;
+      const avgDaily = keys.length > 0 ? filteredTotal / keys.length : 0;
+
+      let running = 0;
+      const series = keys.map((k, idx) => {
+        const daily = byDate[k] || 0;
+        running += daily;
+        const pace = useIdealPace
+          ? Math.round(idealDailyRate * (idx + 1))
+          : Math.round(avgDaily * (idx + 1));
+        return {
+          key: k,
+          label: formatTinyDate(k),
+          daily,
+          cum: running,
+          pace
+        };
+      });
+
+      return {
+        series,
+        meta: {
+          isIdealPace: useIdealPace,
+          avgDaily: Math.round(avgDaily),
+          filteredTotal,
+          idealDailyRate: Math.round(idealDailyRate)
+        }
+      };
+    }
 
     function renderAnalyticsChartOnly() {
       const box = $('analyticsChartBox');
+      const statEl = $('analyticsChartStat');
+      const legendEl = $('analyticsChartLegend');
       if (!box) return;
+
+      const isDaily = state.analyticsChartMode === 'daily';
+      if ($('btnChartCum')) $('btnChartCum').classList.toggle('active', !isDaily);
+      if ($('btnChartDaily')) $('btnChartDaily').classList.toggle('active', isDaily);
+
+      const meta = lastChartMeta || { isIdealPace: false, avgDaily: 0, filteredTotal: 0 };
+      if (legendEl) {
+        legendEl.innerHTML = isDaily
+          ? `<span><span class="legend-dot" style="background:var(--lime);"></span>Daily spent</span><span><span class="legend-dash"></span>Avg / day</span>`
+          : `<span><span class="legend-dot" style="background:var(--lime);"></span>Cumulative spent</span><span><span class="legend-dash"></span>${meta.isIdealPace ? 'Ideal pace' : 'Avg pace'}</span>`;
+      }
+
       const series = lastSeriesCache;
       if (!series.length) {
         box.innerHTML = '<div class="empty-msg" style="padding:46px 14px;">No spending data for this filter.</div>';
+        if (statEl) statEl.classList.add('hide');
         return;
       }
 
       const W = 380;
       const H = 196;
-      const padL = 20;
-      const padR = 22;
+      const padL = 18;
+      const padR = 18;
       const padT = 44;
       const padB = 28;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
+      const baseY = padT + plotH;
 
-      const maxVal = Math.max(1, ...series.map(p => Math.max(p.cum, p.pace)));
-      const mapX = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
-      const mapY = (v) => padT + plotH - (v / maxVal) * plotH;
-
-      const limePts = series.map((p, i) => ({ x: mapX(i), y: mapY(p.cum), ...p }));
-      const lavPts = series.map((p, i) => ({ x: mapX(i), y: mapY(p.pace), ...p }));
-
-      const limePath = smoothSvgPath(limePts);
-      const lavPath = smoothSvgPath(lavPts);
-      const lastPt = limePts[limePts.length - 1];
-      const firstPt = limePts[0];
-      const areaPath = `${limePath} L ${lastPt.x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${firstPt.x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-
-      const activeIdx = state.analyticsActiveIdx !== null && state.analyticsActiveIdx < limePts.length
+      const activeIdx = state.analyticsActiveIdx !== null && state.analyticsActiveIdx < series.length
         ? state.analyticsActiveIdx
-        : limePts.length - 1;
-      const activePt = limePts[activeIdx];
-
-      const tipLabel = state.hideBalances ? 'Rp••••' : formatRpCompact(activePt.cum);
-      const tipFull = `${tipLabel} • ${activePt.label}`;
-      const tipW = Math.max(88, tipFull.length * 6.6 + 18);
-      const tipH = 26;
-      let tipX = activePt.x - tipW / 2;
-      if (tipX < 6) tipX = 6;
-      if (tipX + tipW > W - 6) tipX = W - tipW - 6;
-      const tipY = Math.max(4, activePt.y - tipH - 14);
+        : series.length - 1;
+      const activePt = series[activeIdx];
 
       const gridLines = [0, 0.5, 1].map(f => {
         const y = (padT + plotH * (1 - f)).toFixed(1);
         return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 5"/>`;
       }).join('');
 
-      const hitCircles = limePts.map((pt, i) => {
-        const showLabel = i === 0 || i === limePts.length - 1 || i === activeIdx || (limePts.length > 4 && i === Math.floor(limePts.length / 2));
-        return `
-          <g style="cursor:pointer;" onclick="selectAnalyticsPoint(${i})">
-            <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="16" fill="transparent"/>
-            ${i === activeIdx ? '' : `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3.2" fill="#0b0d0c" stroke="#b4f34c" stroke-width="1.8" opacity="0.65"/>`}
-            ${showLabel ? `<text x="${pt.x.toFixed(1)}" y="${H - 7}" text-anchor="${i === 0 ? 'start' : (i === limePts.length - 1 ? 'end' : 'middle')}" fill="${i === activeIdx ? '#b4f34c' : 'rgba(248,250,252,0.45)'}" font-size="10" font-weight="${i === activeIdx ? '700' : '500'}" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(pt.label)}</text>` : ''}
-          </g>`;
-      }).join('');
+      let svgBody = '';
 
-      box.innerHTML = `
-        <svg class="analytics-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+      if (isDaily) {
+        const maxVal = Math.max(1, meta.avgDaily || 0, ...series.map(p => p.daily));
+        const slotW = plotW / Math.max(1, series.length);
+        const barW = Math.min(34, Math.max(6, slotW * 0.62));
+        const mapY = (v) => padT + plotH - (v / maxVal) * plotH;
+        const avgY = mapY(meta.avgDaily || 0);
+
+        const bars = series.map((pt, i) => {
+          const cx = padL + slotW * i + slotW / 2;
+          const x = cx - barW / 2;
+          const hasSpend = pt.daily > 0;
+          const barH = hasSpend ? Math.max(6, (pt.daily / maxVal) * plotH) : 3;
+          const y = baseY - barH;
+          const isActive = i === activeIdx;
+          const fill = hasSpend
+            ? (isActive ? '#b4f34c' : 'rgba(180,243,76,0.42)')
+            : (isActive ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.12)');
+          const showLabel = series.length <= 7
+            ? true
+            : (i === 0 || i === series.length - 1 || i === activeIdx || i === Math.floor(series.length / 2));
+          const anchor = series.length <= 1 ? 'middle' : (i === 0 ? 'start' : (i === series.length - 1 ? 'end' : 'middle'));
+          return `
+            <g style="cursor:pointer;" onclick="selectAnalyticsPoint(${i})">
+              <rect x="${(cx - slotW / 2).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${(plotH + 24).toFixed(1)}" fill="transparent"/>
+              <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="${Math.min(6, barW / 2).toFixed(1)}" fill="${fill}"/>
+              ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${isActive ? '#b4f34c' : 'rgba(248,250,252,0.45)'}" font-size="9.5" font-weight="${isActive ? '700' : '500'}" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(pt.label)}</text>` : ''}
+            </g>`;
+        }).join('');
+
+        const activeCx = padL + slotW * activeIdx + slotW / 2;
+        const activeTopY = baseY - (activePt.daily > 0 ? Math.max(6, (activePt.daily / maxVal) * plotH) : 3);
+        const tipVal = state.hideBalances ? 'Rp••••' : formatRpCompact(activePt.daily);
+        const tipFull = `${tipVal} • ${activePt.label}`;
+        const tipW = Math.max(88, tipFull.length * 6.6 + 18);
+        const tipH = 26;
+        let tipX = activeCx - tipW / 2;
+        if (tipX < 6) tipX = 6;
+        if (tipX + tipW > W - 6) tipX = W - tipW - 6;
+        const tipY = Math.max(4, activeTopY - tipH - 10);
+
+        svgBody = `
+          ${gridLines}
+          ${meta.avgDaily > 0 ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="#b2b8ff" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.82"/>` : ''}
+          ${bars}
+          <g>
+            <rect x="${tipX.toFixed(1)}" y="${tipY.toFixed(1)}" width="${tipW.toFixed(1)}" height="${tipH}" rx="13" fill="#b4f34c"/>
+            <text x="${(tipX + tipW / 2).toFixed(1)}" y="${(tipY + 17).toFixed(1)}" text-anchor="middle" fill="#0b0d0c" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(tipFull)}</text>
+          </g>`;
+      } else {
+        const maxVal = Math.max(1, ...series.map(p => Math.max(p.cum, p.pace)));
+        const mapX = (i) => series.length === 1 ? padL + plotW / 2 : padL + (i / (series.length - 1)) * plotW;
+        const mapY = (v) => padT + plotH - (v / maxVal) * plotH;
+
+        const limePts = series.map((p, i) => ({ x: mapX(i), y: mapY(p.cum), ...p }));
+        const lavPts = series.map((p, i) => ({ x: mapX(i), y: mapY(p.pace), ...p }));
+
+        // Step-smoothed actual cumulative curve (true to daily data, never invents fake peaks)
+        const limePath = limePts.length === 1
+          ? `M ${padL} ${limePts[0].y.toFixed(1)} L ${limePts[0].x.toFixed(1)} ${limePts[0].y.toFixed(1)}`
+          : limePts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+        const lavPath = lavPts.length === 1
+          ? `M ${padL} ${baseY.toFixed(1)} L ${lavPts[0].x.toFixed(1)} ${lavPts[0].y.toFixed(1)}`
+          : lavPts.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
+        const lastPt = limePts[limePts.length - 1];
+        const firstPt = limePts[0];
+        const areaPath = limePts.length === 1
+          ? `${limePath} L ${lastPt.x.toFixed(1)} ${baseY.toFixed(1)} L ${padL} ${baseY.toFixed(1)} Z`
+          : `${limePath} L ${lastPt.x.toFixed(1)} ${baseY.toFixed(1)} L ${firstPt.x.toFixed(1)} ${baseY.toFixed(1)} Z`;
+
+        const ptActive = limePts[activeIdx];
+        const tipLabel = state.hideBalances ? 'Rp••••' : formatRpCompact(ptActive.cum);
+        const tipFull = `${tipLabel} • ${ptActive.label}`;
+        const tipW = Math.max(88, tipFull.length * 6.6 + 18);
+        const tipH = 26;
+        let tipX = ptActive.x - tipW / 2;
+        if (tipX < 6) tipX = 6;
+        if (tipX + tipW > W - 6) tipX = W - tipW - 6;
+        const tipY = Math.max(4, ptActive.y - tipH - 14);
+
+        const hitCircles = limePts.map((pt, i) => {
+          const showLabel = limePts.length <= 6
+            ? true
+            : (i === 0 || i === limePts.length - 1 || i === activeIdx || i === Math.floor(limePts.length / 2));
+          const anchor = limePts.length === 1 ? 'middle' : (i === 0 ? 'start' : (i === limePts.length - 1 ? 'end' : 'middle'));
+          return `
+            <g style="cursor:pointer;" onclick="selectAnalyticsPoint(${i})">
+              <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="16" fill="transparent"/>
+              ${i === activeIdx ? '' : `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="3" fill="#0b0d0c" stroke="#b4f34c" stroke-width="1.8" opacity="${pt.daily > 0 ? '0.88' : '0.42'}"/>`}
+              ${showLabel ? `<text x="${pt.x.toFixed(1)}" y="${H - 7}" text-anchor="${anchor}" fill="${i === activeIdx ? '#b4f34c' : 'rgba(248,250,252,0.45)'}" font-size="9.5" font-weight="${i === activeIdx ? '700' : '500'}" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(pt.label)}</text>` : ''}
+            </g>`;
+        }).join('');
+
+        svgBody = `
           <defs>
             <linearGradient id="limeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#b4f34c" stop-opacity="0.34"/>
+              <stop offset="0%" stop-color="#b4f34c" stop-opacity="0.32"/>
               <stop offset="100%" stop-color="#b4f34c" stop-opacity="0"/>
             </linearGradient>
             <filter id="glowLime" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3.5" result="blur"/>
+              <feGaussianBlur stdDeviation="3" result="blur"/>
               <feMerge>
                 <feMergeNode in="blur"/>
                 <feMergeNode in="SourceGraphic"/>
@@ -4639,17 +4880,39 @@
           </defs>
           ${gridLines}
           <path d="${areaPath}" fill="url(#limeAreaGrad)"/>
-          <path d="${lavPath}" fill="none" stroke="#b2b8ff" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>
-          <path d="${limePath}" fill="none" stroke="#b4f34c" stroke-width="3" stroke-linecap="round" filter="url(#glowLime)"/>
-          <line x1="${activePt.x.toFixed(1)}" y1="${activePt.y.toFixed(1)}" x2="${activePt.x.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="rgba(180,243,76,0.4)" stroke-dasharray="3 4"/>
-          <circle cx="${activePt.x.toFixed(1)}" cy="${activePt.y.toFixed(1)}" r="10" fill="rgba(180,243,76,0.22)"/>
-          <circle cx="${activePt.x.toFixed(1)}" cy="${activePt.y.toFixed(1)}" r="5" fill="#b4f34c" stroke="#0b0d0c" stroke-width="2"/>
+          <path d="${lavPath}" fill="none" stroke="#b2b8ff" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" opacity="0.86"/>
+          <path d="${limePath}" fill="none" stroke="#b4f34c" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" filter="url(#glowLime)"/>
+          <line x1="${ptActive.x.toFixed(1)}" y1="${ptActive.y.toFixed(1)}" x2="${ptActive.x.toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="rgba(180,243,76,0.4)" stroke-dasharray="3 4"/>
+          <circle cx="${ptActive.x.toFixed(1)}" cy="${ptActive.y.toFixed(1)}" r="9" fill="rgba(180,243,76,0.22)"/>
+          <circle cx="${ptActive.x.toFixed(1)}" cy="${ptActive.y.toFixed(1)}" r="4.8" fill="#b4f34c" stroke="#0b0d0c" stroke-width="2"/>
           <g>
             <rect x="${tipX.toFixed(1)}" y="${tipY.toFixed(1)}" width="${tipW.toFixed(1)}" height="${tipH}" rx="13" fill="#b4f34c"/>
             <text x="${(tipX + tipW / 2).toFixed(1)}" y="${(tipY + 17).toFixed(1)}" text-anchor="middle" fill="#0b0d0c" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${escapeHtml(tipFull)}</text>
           </g>
-          ${hitCircles}
-        </svg>`;
+          ${hitCircles}`;
+      }
+
+      box.innerHTML = `<svg class="analytics-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${svgBody}</svg>`;
+
+      // Selected day summary strip (shows real daily + cumulative + ideal pace delta)
+      if (statEl) {
+        const diff = activePt.cum - activePt.pace;
+        let rightHtml;
+        if (state.hideBalances) {
+          rightHtml = `<span>Total <strong>Rp••••••</strong></span>`;
+        } else if (isDaily) {
+          rightHtml = `<span>Avg <strong>${formatRpCompact(meta.avgDaily)}/d</strong></span>`;
+        } else if (meta.isIdealPace) {
+          rightHtml = diff <= 0
+            ? `<span class="pace-ok">${formatRpCompact(Math.abs(diff))} under pace</span>`
+            : `<span class="pace-warn">${formatRpCompact(diff)} over pace</span>`;
+        } else {
+          rightHtml = `<span>Total <strong>${formatRpCompact(activePt.cum)}</strong></span>`;
+        }
+        const dailyStr = state.hideBalances ? 'Rp••••' : formatRp(activePt.daily);
+        statEl.innerHTML = `<span><strong>${escapeHtml(activePt.label)}</strong> • Spent <strong>${dailyStr}</strong></span>${rightHtml}`;
+        statEl.classList.remove('hide');
+      }
     }
 
     function renderAnalytics() {
@@ -4730,47 +4993,10 @@
         : `Total Spent • ${activeFilterLabel}`;
       $('analyticsHeroSpent').innerHTML = formatRpHeroHtml(filteredTotal);
 
-      // Build wave series (daily cumulative vs smooth lavender cycle pace)
-      const byDate = {};
-      filtered.forEach(t => {
-        const dt = parseTxDate(t.tanggal);
-        const key = dt ? dt.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) : String(t.tanggal || 'Unknown');
-        byDate[key] = (byDate[key] || 0) + (Number(t.nominal) || 0);
-      });
-      const keys = Object.keys(byDate).sort();
-      let running = 0;
-      const totalPts = Math.max(1, keys.length);
-      let series = keys.map((k, idx) => {
-        running += byDate[k];
-        const basePace = ((idx + 1) / totalPts) * filteredTotal;
-        return {
-          key: k,
-          label: formatTinyDate(k),
-          daily: byDate[k],
-          cum: running,
-          pace: Math.round(basePace)
-        };
-      });
-
-      if (series.length === 1) {
-        const only = series[0];
-        series = [
-          { key: 'start', label: 'Start', daily: 0, cum: 0, pace: Math.round(only.cum * 0.28) },
-          { key: 'mid', label: 'Mid', daily: 0, cum: Math.round(only.cum * 0.42), pace: Math.round(only.cum * 0.56) },
-          only
-        ];
-      } else if (series.length === 2) {
-        const a = series[0];
-        const b = series[1];
-        series = [
-          { key: 'start', label: 'Start', daily: 0, cum: 0, pace: Math.round(b.cum * 0.18) },
-          a,
-          { key: 'mid', label: 'Pace', daily: 0, cum: Math.round((a.cum + b.cum) * 0.54), pace: Math.round(b.cum * 0.62) },
-          b
-        ];
-      }
-
-      lastSeriesCache = series;
+      // Build real calendar-day series (NO fake Start/Mid/Pace points)
+      const built = buildAnalyticsSeries(d, filtered, activeKey === 'ALL');
+      lastSeriesCache = built.series;
+      lastChartMeta = built.meta;
       renderAnalyticsChartOnly();
 
       // Summary pair tiles (Remaining includes manual Main Balance adjustments)
