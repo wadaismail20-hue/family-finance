@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d0c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2241,13 +2241,93 @@
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
       z-index: 160;
-      white-space: nowrap;
+      white-space: normal;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      line-height: 1.35;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    .offline-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 8px 18px 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .amt-preview {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--lime);
+      font-variant-numeric: tabular-nums;
+      min-height: 15px;
+    }
+
+    .tx-toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tx-detail-actions {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .tx-detail-actions .btn-sm {
+      flex: 1;
+      justify-content: center;
+      padding: 9px 12px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .confirm-actions .btn {
+      margin: 0;
+      flex: 1;
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.42);
+    }
+
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.28);
+    }
+
+    @media (min-width: 540px) {
+      body {
+        background: #070908;
+      }
+      .app-shell {
+        border-left: 1px solid rgba(255, 255, 255, 0.06);
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        box-shadow: 0 0 64px rgba(0, 0, 0, 0.55);
+      }
     }
 
     .skeleton-pulse {
@@ -2262,6 +2342,10 @@
 </head>
 <body>
   <div class="app-shell">
+    <div id="offlineBanner" class="offline-banner hide" role="status">
+      <span>●</span>
+      <span>Offline — showing cached data</span>
+    </div>
 
     <!-- ==================== SCREEN 1: HOME / OVERVIEW ==================== -->
     <section id="tab-home" class="view home-view">
@@ -2350,6 +2434,17 @@
         <input type="search" id="txSearch" placeholder="Search merchant, bank, or notes..." />
       </div>
 
+      <div class="tx-toolbar-row">
+        <div class="seg-switch" role="tablist" aria-label="Filter mode">
+          <button type="button" class="seg-switch-btn active" id="btnTxFilterSource" onclick="setTxFilterMode('source')">By Source</button>
+          <button type="button" class="seg-switch-btn" id="btnTxFilterCat" onclick="setTxFilterMode('category')">By Category</button>
+        </div>
+        <div class="seg-switch" role="tablist" aria-label="Sort order">
+          <button type="button" class="seg-switch-btn active" id="btnTxSortNewest" onclick="setTxSort('newest')">Newest</button>
+          <button type="button" class="seg-switch-btn" id="btnTxSortLargest" onclick="setTxSort('largest')">Largest</button>
+        </div>
+      </div>
+
       <div class="pill-strip" id="txFilterPills"></div>
 
       <div class="muted num" id="txSummary" style="margin:-4px 0 10px 2px;">0 transactions</div>
@@ -2381,7 +2476,7 @@
       <div id="goalsListBox"></div>
 
       <div class="section-row" style="margin-top:18px;gap:8px;flex-wrap:wrap;">
-        <h2 class="section-title">Active Loans (Bank Jago)</h2>
+        <h2 class="section-title">Active Loans &amp; Installments</h2>
         <div style="display:inline-flex;align-items:center;gap:8px;">
           <span class="pct-pill lavender" id="debtTotalBadge">Rp0</span>
           <button type="button" class="section-link accent" id="btnAddLoan" onclick="openLoanModal(null)">+ Loan</button>
@@ -2559,6 +2654,7 @@
         <div class="field">
           <label for="fNominal">Amount (Rp)</label>
           <input id="fNominal" type="number" inputmode="numeric" min="1" placeholder="25000" required />
+          <div class="amt-preview" data-preview-for="fNominal"></div>
         </div>
         <div class="field">
           <label for="fMetode">Bank / Method</label>
@@ -2600,10 +2696,12 @@
         <div class="field">
           <label for="gTarget">Target Amount (Rp)</label>
           <input id="gTarget" type="number" inputmode="numeric" min="1" placeholder="37000000" required />
+          <div class="amt-preview" data-preview-for="gTarget"></div>
         </div>
         <div class="field">
           <label for="gSaved">Current Saved (Rp)</label>
           <input id="gSaved" type="number" inputmode="numeric" min="0" placeholder="0" required />
+          <div class="amt-preview" data-preview-for="gSaved"></div>
         </div>
         <div class="field">
           <label for="gTargetDate">Target Date (optional)</label>
@@ -2631,6 +2729,7 @@
         <div class="field">
           <label for="tAmount">Top Up Amount (Rp)</label>
           <input id="tAmount" type="number" inputmode="numeric" min="1" placeholder="500000" required />
+          <div class="amt-preview" data-preview-for="tAmount"></div>
           <div class="quick-chips">
             <button type="button" class="chip-btn" onclick="setTopUpAmount(100000)">+100k</button>
             <button type="button" class="chip-btn" onclick="setTopUpAmount(500000)">+500k</button>
@@ -2662,6 +2761,7 @@
         <div class="field">
           <label for="bAmount">Balance Amount (Rp)</label>
           <input id="bAmount" type="number" inputmode="numeric" placeholder="5000000" required />
+          <div class="amt-preview" data-preview-for="bAmount"></div>
         </div>
         <div class="field">
           <label for="bType">Account Type</label>
@@ -2712,6 +2812,7 @@
         <div class="field">
           <label for="btAmount">Amount (Rp)</label>
           <input id="btAmount" type="number" inputmode="numeric" min="1" placeholder="500000" required />
+          <div class="amt-preview" data-preview-for="btAmount"></div>
           <div class="quick-chips">
             <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(100000)">+100k</button>
             <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(500000)">+500k</button>
@@ -2737,6 +2838,10 @@
         <button class="close-btn" id="closeCatPicker" type="button">×</button>
       </div>
       <div id="catPickerTxPreview" class="hide"></div>
+      <div id="catPickerTxActions" class="tx-detail-actions hide">
+        <button type="button" class="btn-sm" onclick="openEditTxFromPicker()">Edit Transaction</button>
+        <button type="button" class="btn-sm danger" onclick="deleteTxFromPicker()">Delete</button>
+      </div>
       <p class="muted" id="catPickerSyncNote" style="margin:0 0 10px;font-size:11.5px;"></p>
 
       <div class="cat-grid" id="catPickerGrid"></div>
@@ -2797,10 +2902,12 @@
         <div class="field">
           <label for="lBalance">Remaining Balance (Rp)</label>
           <input id="lBalance" type="number" inputmode="numeric" min="0" placeholder="10680928" required />
+          <div class="amt-preview" data-preview-for="lBalance"></div>
         </div>
         <div class="field">
           <label for="lInstallment">Monthly Installment (Rp)</label>
           <input id="lInstallment" type="number" inputmode="numeric" min="0" placeholder="1068093" required />
+          <div class="amt-preview" data-preview-for="lInstallment"></div>
         </div>
         <div class="field">
           <label for="lPaymentsLeft">Payments Left</label>
@@ -2817,6 +2924,75 @@
         <button class="btn" id="btnSubmitLoan" type="submit">Save Loan</button>
         <button class="btn btn-outline hide" id="btnDeleteLoan" type="button" style="margin-top:8px;color:var(--danger);border-color:rgba(251,113,133,0.35);">Delete Loan</button>
       </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editTxModal" role="dialog" aria-modal="true" aria-labelledby="editTxModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="editTxModalTitle">Edit Transaction</h3>
+        <button class="close-btn" id="closeEditTx" type="button">×</button>
+      </div>
+      <form id="editTxForm">
+        <input id="etRowIndex" type="hidden" />
+        <input id="etOrigTanggal" type="hidden" />
+        <input id="etOrigNominal" type="hidden" />
+        <input id="etOrigDeskripsi" type="hidden" />
+        <input id="etOrigCatatan" type="hidden" />
+        <div class="field">
+          <label for="etTanggal">Date</label>
+          <input id="etTanggal" type="date" required />
+        </div>
+        <div class="field">
+          <label for="etDeskripsi">Description / Merchant</label>
+          <input id="etDeskripsi" type="text" required />
+        </div>
+        <div class="field">
+          <label for="etNominal">Amount (Rp)</label>
+          <input id="etNominal" type="number" inputmode="numeric" min="1" required />
+          <div class="amt-preview" data-preview-for="etNominal"></div>
+        </div>
+        <div class="field">
+          <label for="etMetode">Bank / Method</label>
+          <select class="field-select" id="etMetode">
+            <option value="Bank Jago">Bank Jago</option>
+            <option value="BCA">BCA</option>
+            <option value="Bank Sinarmas">Bank Sinarmas</option>
+            <option value="BRI">BRI</option>
+            <option value="Tokopedia">Tokopedia</option>
+            <option value="Gojek">Gojek</option>
+            <option value="Shopee">Shopee</option>
+            <option value="Blibli">Blibli</option>
+            <option value="Cash">Cash</option>
+            <option value="Flazz / E-Money">Flazz / E-Money</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="etKategori">Purpose Category</label>
+          <select class="field-select" id="etKategori"></select>
+        </div>
+        <div class="field">
+          <label for="etCatatan">Notes</label>
+          <input id="etCatatan" type="text" placeholder="Optional notes" />
+        </div>
+        <button class="btn" id="btnSubmitEditTx" type="submit">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <button class="close-btn" id="closeConfirm" type="button">×</button>
+      </div>
+      <p class="muted" id="confirmModalMsg" style="margin:0 0 6px;line-height:1.45;"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline" id="btnConfirmCancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Delete</button>
+      </div>
     </div>
   </div>
 
@@ -3096,7 +3272,7 @@
       },
       {
         id: 'shopping',
-        regex: /\b(belanja|shopping|tokopedia|shopee|blibli|lazada|zalora|uniqlo|zara|miniso|mr diy|ace hardware|ikea|informa|appliance|electronic|electronics|gadget|baju|sepatu|fashion|pakaian|cosmetic|skincare|sociolla|sephora|decor|home supplies)\b/i
+        regex: /\b(belanja|shopping|tokopedia|shopee|blibli|lazada|zalora|uniqlo|zara|miniso|mr[.\s]?diy|ace hardware|ikea|informa|appliance|electronic|electronics|gadget|baju|sepatu|fashion|pakaian|cosmetic|skincare|sociolla|sephora|decor|home supplies)\b/i
       }
     ];
 
@@ -3116,6 +3292,8 @@
       activeTab: 'home',
       homeCardFilter: 'ALL',
       txFilter: 'ALL',
+      txFilterMode: 'source',
+      txSort: 'newest',
       analyticsBreakdownMode: 'category',
       analyticsChartMode: 'cumulative',
       analyticsCatFilter: 'ALL',
@@ -3173,7 +3351,13 @@
     }
 
     function cleanCycleLabel(label) {
-      const s = String(label || '');
+      const s = String(label || '').trim();
+      const ym = s.match(/^(\d{4})-(\d{2})$/);
+      if (ym) {
+        const mons = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const mIdx = Math.max(0, Math.min(11, Number(ym[2]) - 1));
+        return `${mons[mIdx]} ${ym[1]}`;
+      }
       if (/GMT|Western Indonesia Time|UTC/i.test(s)) {
         const dt = new Date(s);
         if (!isNaN(dt)) {
@@ -3232,11 +3416,35 @@
       }[m]));
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    let confirmResolver = null;
+    function closeConfirmModal(result) {
+      const modal = $('confirmModal');
+      if (modal) modal.classList.remove('open');
+      if (confirmResolver) {
+        const fn = confirmResolver;
+        confirmResolver = null;
+        fn(Boolean(result));
+      }
+    }
+    function showConfirmModal(title, message, confirmLabel = 'Delete', isDanger = true) {
+      $('confirmModalTitle').textContent = title || 'Confirm Action';
+      $('confirmModalMsg').textContent = message || 'Are you sure?';
+      const okBtn = $('btnConfirmOk');
+      okBtn.textContent = confirmLabel;
+      okBtn.className = isDanger ? 'btn btn-danger' : 'btn';
+      $('confirmModal').classList.add('open');
+      return new Promise(resolve => {
+        confirmResolver = resolve;
+      });
     }
 
     function getApiUrl() {
@@ -3986,8 +4194,9 @@
         .join('');
       const masterNames = new Set(getAllPurposeCategories().map(c => c.name.toLowerCase()));
       const sheetOpts = (d.categories || [])
-        .filter(c => c.kategori && !masterNames.has(String(c.kategori).toLowerCase()))
-        .map(c => `<option value="${escapeHtml(c.kategori)}">${escapeHtml(c.kategori)}</option>`)
+        .map(c => c.name || c.kategori || '')
+        .filter(name => name && !masterNames.has(String(name).toLowerCase()))
+        .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
         .join('');
       $('fKategori').innerHTML =
         `<optgroup label="Purpose Categories">${purposeOpts}</optgroup>` +
@@ -4087,15 +4296,24 @@
       if (!s || s === 'lain-lain' || s === 'lainnya' || s === 'other' || s === 'uncategorized') return null;
       const direct = findPurposeCat(s);
       if (direct && direct.id !== 'uncategorized') return direct;
-      if (/(cicilan bank jago|dana cepat|kartu kredit bca|bri tokopedia card|tokopedia card)/i.test(s)) {
+      if (/(cicilan bank jago|dana cepat|kartu kredit bca|bri tokopedia card|tokopedia card|utilitas|listrik|air & internet|cadangan hunian|kasih ortu|biaya sekolah)/i.test(s)) {
         return getPurposeCatById('loans');
+      }
+      if (/(makan harian|makan di kantor|kopi & antar)/i.test(s)) {
+        return getPurposeCatById('food');
+      }
+      if (/(bbm|tol & transportasi|transportasi)/i.test(s)) {
+        return getPurposeCatById('transport');
+      }
+      if (/(entertainment|olahraga)/i.test(s)) {
+        return getPurposeCatById('entertainment');
       }
       return null;
     }
 
     function getTxStableKey(t) {
       const note = String(t && t.catatan || '');
-      const m = note.match(/ID:\s*([a-zA-Z0-9]+)/);
+      const m = note.match(/\bid:\s*([a-zA-Z0-9_-]+)/i);
       if (m) return 'msg:' + m[1];
       if (t && t.rowIndex) return 'row:' + t.rowIndex + '|' + (t.tanggal || '') + '|' + (Number(t.nominal) || 0);
       return [t && t.tanggal || '', Number(t && t.nominal) || 0, String(t && t.deskripsi || '').trim()].join('|');
@@ -4112,7 +4330,11 @@
         if (ovCat) return ovCat;
       }
 
-      // 2. Explicit Google Sheet category (user-edited or legacy debt categories)
+      // 2. Explicit Google Sheet Purpose Category (Column I) or Pos Budget mapping (Column C)
+      if (t.purposeCategory) {
+        const pc = findPurposeCat(t.purposeCategory);
+        if (pc && pc.id !== 'uncategorized') return pc;
+      }
       const explicit = matchExplicitSheetCategory(t.kategori);
       if (explicit) return explicit;
 
@@ -4293,7 +4515,7 @@
       const t = d.transactions[idx];
       state.activePickerTx = t;
 
-      $('catPickerTitle').textContent = 'Choose Category';
+      $('catPickerTitle').textContent = 'Transaction Details';
       const provKey = classifyTransaction(t);
       const preview = $('catPickerTxPreview');
       preview.className = 'cat-picker-tx';
@@ -4301,8 +4523,10 @@
         ${brandCircleHtml(provKey)}
         <div class="tx-info">
           <div class="tx-name" style="color:var(--text);">${escapeHtml(t.deskripsi || '-')}</div>
-          <div class="tx-sub" style="color:var(--text-muted);">${escapeHtml(formatShortDate(t.tanggal))} • ${formatRp(t.nominal)}</div>
+          <div class="tx-sub" style="color:var(--text-muted);">${escapeHtml(BRANDS[provKey].label)} • ${escapeHtml(formatShortDate(t.tanggal))} • ${formatRp(t.nominal)}</div>
+          ${t.catatan ? `<div class="tx-note" style="color:var(--text-muted);font-size:11px;margin-top:2px;word-break:break-word;">${escapeHtml(t.catatan)}</div>` : ''}
         </div>`;
+      if ($('catPickerTxActions')) $('catPickerTxActions').classList.remove('hide');
 
       const synced = state.categoryRulesRemote || state.customCategoriesRemote;
       $('catPickerSyncNote').textContent = synced
@@ -4327,6 +4551,7 @@
       state.activePickerTx = null;
       $('catPickerTitle').textContent = section === 'rules' ? 'Categories & Auto-Rules' : 'New Purpose Category';
       $('catPickerTxPreview').classList.add('hide');
+      if ($('catPickerTxActions')) $('catPickerTxActions').classList.add('hide');
       $('catRuleBox').classList.add('hide');
       $('catPickerGrid').classList.add('hide');
       const synced = state.categoryRulesRemote || state.customCategoriesRemote;
@@ -4436,7 +4661,7 @@
     async function deleteCustomCategoryById(id) {
       const cat = (state.customCategories || []).find(c => c.id === id);
       if (!cat) return;
-      if (!confirm(`Delete custom category "${cat.name}"?`)) return;
+      if (!await showConfirmModal('Delete Category', `Delete custom category "${cat.name}"?`, 'Delete', true)) return;
       state.customCategories = state.customCategories.filter(c => c.id !== id);
       saveLocalCustomCats(state.customCategories);
       if (state.analyticsCatFilter === id) state.analyticsCatFilter = 'ALL';
@@ -4469,6 +4694,107 @@
       } else {
         showToast('Auto-category rule removed locally.');
       }
+    }
+
+    async function sendTxMutation(action, payload) {
+      const apiUrl = getApiUrl();
+      const pin = getPin();
+      if (!apiUrl || !pin) return { ok: false, localOnly: true };
+      try {
+        const res = await fetchWithTimeout(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: pin, ...payload })
+        }, 15000);
+        if (res && res.ok !== false) {
+          const data = res.data || res;
+          if (data && (data.kpi || data.transactions)) {
+            state.data = normalizeData(data);
+            state.activeCycle = state.data.activeCycle;
+            state.lastSyncAt = Date.now();
+          }
+          return { ok: true };
+        }
+        return { ok: false, error: (res && res.error) || 'Failed' };
+      } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        if (err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg)) {
+          setTimeout(() => { loadDashboard(undefined, true); }, 1600);
+          return { ok: false, corsPending: true };
+        }
+        return { ok: false, error: rawMsg };
+      }
+    }
+
+    function openEditTxFromPicker() {
+      const t = state.activePickerTx;
+      if (!t) return;
+      $('categoryPickerModal').classList.remove('open');
+      $('etRowIndex').value = t.rowIndex || 0;
+      $('etOrigTanggal').value = t.tanggal || '';
+      $('etOrigNominal').value = Number(t.nominal) || 0;
+      $('etOrigDeskripsi').value = t.deskripsi || '';
+      $('etOrigCatatan').value = t.catatan || '';
+      $('etTanggal').value = getTxDateKey(t.tanggal) || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+      $('etDeskripsi').value = t.deskripsi || '';
+      $('etNominal').value = Math.round(Number(t.nominal) || 0);
+      $('etCatatan').value = t.catatan || '';
+
+      const mSel = $('etMetode');
+      const curM = String(t.metode || '').trim();
+      if (curM && !Array.from(mSel.options).some(o => o.value.toLowerCase() === curM.toLowerCase())) {
+        const opt = document.createElement('option');
+        opt.value = curM;
+        opt.textContent = curM;
+        mSel.appendChild(opt);
+      }
+      mSel.value = curM || 'BCA';
+
+      const kSel = $('etKategori');
+      kSel.innerHTML = getAllPurposeCategories()
+        .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon + ' ' + c.name)}</option>`)
+        .join('');
+      const curCat = resolveTxCategory(t);
+      kSel.value = curCat ? curCat.name : 'Uncategorized';
+      updateAmountPreview('etNominal');
+      $('editTxModal').classList.add('open');
+    }
+
+    async function deleteTxFromPicker() {
+      const t = state.activePickerTx;
+      if (!t) return;
+      $('categoryPickerModal').classList.remove('open');
+      const ok = await showConfirmModal(
+        'Delete Transaction',
+        `Remove "${t.deskripsi || 'Transaction'}" (${formatRpPlain(t.nominal)}) from Daily Expense Log?`,
+        'Delete Transaction',
+        true
+      );
+      if (!ok) return;
+
+      const res = await sendTxMutation('deleteExpense', {
+        rowIndex: t.rowIndex || 0,
+        tanggal: t.tanggal || '',
+        nominal: Number(t.nominal) || 0,
+        deskripsi: t.deskripsi || '',
+        catatan: t.catatan || '',
+        cycle: state.activeCycle
+      });
+      if (res.ok) {
+        renderAll();
+        showToast('Transaction deleted from Google Sheet!');
+      } else if (res.corsPending) {
+        showToast('Delete sent — syncing...');
+      } else {
+        showToast(res.error || 'Update Code.gs v9.0 to delete transactions.');
+      }
+    }
+
+    function updateAmountPreview(inputId) {
+      const inp = $(inputId);
+      const preview = document.querySelector(`[data-preview-for="${inputId}"]`);
+      if (!inp || !preview) return;
+      const val = Number(inp.value);
+      preview.textContent = (inp.value && Number.isFinite(val) && val > 0) ? `= ${formatRpPlain(val)}` : '';
     }
 
     function buildTxRowHtml(t) {
@@ -4565,29 +4891,64 @@
       switchTab('transactions');
     }
 
+    function setTxFilterMode(mode) {
+      state.txFilterMode = mode === 'category' ? 'category' : 'source';
+      state.txFilter = 'ALL';
+      renderFilterPills();
+      renderTransactions();
+    }
+
+    function setTxSort(sort) {
+      state.txSort = sort === 'largest' ? 'largest' : 'newest';
+      if ($('btnTxSortNewest')) $('btnTxSortNewest').classList.toggle('active', state.txSort === 'newest');
+      if ($('btnTxSortLargest')) $('btnTxSortLargest').classList.toggle('active', state.txSort === 'largest');
+      renderTransactions();
+    }
+
     function renderFilterPills() {
       const txs = (state.data && state.data.transactions) || [];
-      const hasOther = txs.some(t => classifyTransaction(t) === 'other');
+      const isCatMode = state.txFilterMode === 'category';
+      if ($('btnTxFilterSource')) $('btnTxFilterSource').classList.toggle('active', !isCatMode);
+      if ($('btnTxFilterCat')) $('btnTxFilterCat').classList.toggle('active', isCatMode);
+      if ($('btnTxSortNewest')) $('btnTxSortNewest').classList.toggle('active', state.txSort !== 'largest');
+      if ($('btnTxSortLargest')) $('btnTxSortLargest').classList.toggle('active', state.txSort === 'largest');
+
       const uncatCount = txs.filter(t => resolveTxCategory(t).id === 'uncategorized').length;
-      const filters = [
-        { k: 'ALL', l: 'All' }
-      ];
-      if (uncatCount > 0) {
-        filters.push({ k: 'UNCATEGORIZED', l: `Review (${uncatCount})`, cls: ' review-pill' });
+      const filters = [{ k: 'ALL', l: 'All' }];
+
+      if (isCatMode) {
+        const seen = {};
+        txs.forEach(t => {
+          const c = resolveTxCategory(t);
+          seen[c.id] = c;
+        });
+        Object.values(seen).forEach(c => {
+          filters.push({
+            k: 'cat:' + c.id,
+            l: `${c.icon} ${c.name}`,
+            cls: c.id === 'uncategorized' ? ' review-pill' : ''
+          });
+        });
+      } else {
+        const hasOther = txs.some(t => classifyTransaction(t) === 'other');
+        if (uncatCount > 0) {
+          filters.push({ k: 'UNCATEGORIZED', l: `Review (${uncatCount})`, cls: ' review-pill' });
+        }
+        filters.push(
+          { k: 'jago', l: 'Bank Jago' },
+          { k: 'tokopedia', l: 'Tokopedia' },
+          { k: 'bca', l: 'BCA' },
+          { k: 'gojek', l: 'Gojek' },
+          { k: 'shopee', l: 'Shopee' },
+          { k: 'blibli', l: 'Blibli' },
+          { k: 'sinarmas', l: 'Sinarmas' },
+          { k: 'bri', l: 'BRI' }
+        );
+        if (hasOther) filters.push({ k: 'other', l: 'Other' });
       }
-      filters.push(
-        { k: 'jago', l: 'Bank Jago' },
-        { k: 'tokopedia', l: 'Tokopedia' },
-        { k: 'bca', l: 'BCA' },
-        { k: 'gojek', l: 'Gojek' },
-        { k: 'shopee', l: 'Shopee' },
-        { k: 'blibli', l: 'Blibli' },
-        { k: 'sinarmas', l: 'Sinarmas' },
-        { k: 'bri', l: 'BRI' }
-      );
-      if (hasOther) filters.push({ k: 'other', l: 'Other' });
+
       $('txFilterPills').innerHTML = filters.map(f =>
-        `<button type="button" class="filter-pill${f.cls || ''} ${state.txFilter === f.k ? 'active' : ''}" onclick="state.txFilter='${f.k}';renderFilterPills();renderTransactions();">${escapeHtml(f.l)}</button>`
+        `<button type="button" class="filter-pill${f.cls || ''} ${state.txFilter === f.k ? 'active' : ''}" onclick="state.txFilter='${escapeHtml(f.k)}';renderFilterPills();renderTransactions();">${escapeHtml(f.l)}</button>`
       ).join('');
     }
 
@@ -4600,13 +4961,25 @@
         const cat = resolveTxCategory(t);
         if (state.txFilter === 'UNCATEGORIZED') {
           if (cat.id !== 'uncategorized') return false;
+        } else if (state.txFilter.startsWith('cat:')) {
+          if (cat.id !== state.txFilter.slice(4)) return false;
         } else if (state.txFilter !== 'ALL' && key !== state.txFilter) {
           return false;
         }
         if (!q) return true;
-        return [t.deskripsi, t.kategori, cat.name, t.metode, t.catatan, t.tanggal, BRANDS[key].label]
+        return [t.deskripsi, t.kategori, t.purposeCategory, cat.name, t.metode, t.catatan, t.tanggal, BRANDS[key].label]
           .some(v => String(v || '').toLowerCase().includes(q));
       });
+      if (state.txSort === 'largest') {
+        filtered.sort((a, b) => (Number(b.nominal) || 0) - (Number(a.nominal) || 0));
+      } else {
+        filtered.sort((a, b) => {
+          const da = getTxDateKey(a.tanggal);
+          const db = getTxDateKey(b.tanggal);
+          if (da !== db) return db.localeCompare(da);
+          return (Number(b.rowIndex) || 0) - (Number(a.rowIndex) || 0);
+        });
+      }
       const sum = filtered.reduce((acc, t) => acc + (Number(t.nominal) || 0), 0);
       $('txSummary').textContent = `${filtered.length} ${filtered.length === 1 ? 'transaction' : 'transactions'} • Total ${formatRp(sum)}`;
       $('txList').innerHTML = filtered.length
@@ -5345,15 +5718,16 @@
           return `
             <div class="tx-row" style="flex-direction:column;align-items:stretch;gap:9px;">
               <div style="display:flex;align-items:center;gap:12px;width:100%;">
-                ${brandCircleHtml('jago')}
+                ${brandCircleHtml(detectLoanBrand(l.id))}
                 <div class="tx-info">
-                  <div class="tx-name">${escapeHtml(l.id || 'Bank Jago Loan')}</div>
+                  <div class="tx-name">${escapeHtml(l.id || 'Active Loan')}</div>
                   <div class="tx-sub num">${formatRp(l.installment || 0)}/mo • ${escapeHtml(leftStr)}</div>
                   ${metaLine ? `<div class="tx-note">${metaLine}</div>` : ''}
                 </div>
                 <div class="tx-amount">${formatRp(l.balance || 0)}</div>
               </div>
               <div class="goal-actions" style="margin-top:0;padding-top:0;border-top:0;">
+                <button type="button" class="btn-sm primary" onclick="markLoanOnePaid('${escapeHtml(l.key)}')">Mark 1 Paid</button>
                 <button type="button" class="btn-sm" onclick="editLoanByKey('${escapeHtml(l.key)}')">Edit</button>
                 <button type="button" class="btn-sm danger" onclick="deleteLoanByKey('${escapeHtml(l.key)}')">Delete</button>
               </div>
@@ -5424,6 +5798,41 @@
       $('loanModal').classList.add('open');
     }
 
+    function detectLoanBrand(name) {
+      const s = String(name || '').toLowerCase();
+      if (s.includes('tokopedia')) return 'tokopedia';
+      if (s.includes('shopee')) return 'shopee';
+      if (s.includes('blibli')) return 'blibli';
+      if (s.includes('gojek') || s.includes('gopay')) return 'gojek';
+      if (s.includes('sinarmas')) return 'sinarmas';
+      if (s.includes('bca')) return 'bca';
+      if (s.includes('bri')) return 'bri';
+      if (s.includes('jago') || s.includes('pinjaman') || s.includes('dana cepat')) return 'jago';
+      return 'other';
+    }
+
+    async function markLoanOnePaid(key) {
+      const loan = (state.activeLoans || []).find(l => l.key === key);
+      if (!loan) return;
+      const nextBal = Math.max(0, (Number(loan.balance) || 0) - (Number(loan.installment) || 0));
+      const nextLeft = Math.max(0, (Number(loan.paymentsLeft) || 0) - 1);
+      const updated = { ...loan, balance: nextBal, paymentsLeft: nextLeft };
+      const nextList = state.activeLoans.map(l => l.key === key ? updated : l);
+      state.activeLoans = nextList;
+      saveLocalLoans(state.activeLoans);
+      renderSaving();
+
+      const result = await sendLoanAction('updateActiveLoan', { ...updated, loans: nextList });
+      renderSaving();
+      if (result.ok) {
+        showToast(nextLeft === 0 || nextBal === 0 ? `${loan.id} marked paid off!` : `Recorded 1 payment for ${loan.id}!`);
+      } else if (result.corsPending) {
+        showToast('Payment recorded — syncing...');
+      } else {
+        showToast('Payment recorded locally.');
+      }
+    }
+
     function editLoanByKey(key) {
       const loan = (state.activeLoans || []).find(l => l.key === key);
       if (!loan) return;
@@ -5463,7 +5872,7 @@
     async function deleteLoanByKey(key) {
       const loan = (state.activeLoans || []).find(l => l.key === key);
       if (!loan) return;
-      if (!confirm(`Delete loan "${loan.id}"?`)) return;
+      if (!await showConfirmModal('Delete Loan', `Delete loan "${loan.id}" from Active Loans?`, 'Delete', true)) return;
 
       const nextList = state.activeLoans.filter(l => l.key !== key);
       state.activeLoans = nextList;
@@ -5546,14 +5955,14 @@
     async function deleteGoalById(id) {
       const goal = state.savingGoals.find(g => g.id === id);
       if (!goal) return;
-      if (!confirm(`Delete saving goal "${goal.name}"?`)) return;
+      if (!await showConfirmModal('Delete Saving Goal', `Delete saving goal "${goal.name}"?`, 'Delete', true)) return;
 
       state.savingGoals = state.savingGoals.filter(g => g.id !== id);
       saveLocalGoals(state.savingGoals);
       renderSaving();
 
       const result = await sendGoalAction('deleteSavingGoal', { id });
-      showToast(result.ok ? 'Goal deleted from Google Sheet.' : 'Goal deleted locally.');
+      showToast(result.ok ? 'Goal deleted from Google Sheet.' : (result.corsPending ? 'Removal sent — syncing...' : 'Goal deleted locally.'));
     }
 
     function openAddExpenseModal() {
@@ -5710,7 +6119,7 @@
       renderSaving();
       showToast(result.ok
         ? (isEdit ? 'Goal updated in Google Sheet!' : 'Goal saved to Google Sheet!')
-        : (isEdit ? 'Goal updated locally.' : 'Goal saved locally.'));
+        : (result.corsPending ? 'Saved — syncing with Google Sheet...' : (isEdit ? 'Goal updated locally.' : 'Goal saved locally.')));
 
       btn.disabled = false;
       btn.textContent = 'Save Goal';
@@ -5734,7 +6143,7 @@
 
         const result = await sendGoalAction('updateSavingGoal', updated);
         renderSaving();
-        showToast(result.ok ? `Added ${formatRpPlain(addAmt)} & synced!` : `Added ${formatRpPlain(addAmt)} locally.`);
+        showToast(result.ok ? `Added ${formatRpPlain(addAmt)} & synced!` : (result.corsPending ? 'Saved — syncing with Google Sheet...' : `Added ${formatRpPlain(addAmt)} locally.`));
       }
 
       btn.disabled = false;
@@ -5792,7 +6201,7 @@
       const id = $('bId').value.trim();
       const card = state.balanceCards.find(c => c.id === id);
       if (!card) return;
-      if (!confirm(`Delete balance card "${card.name}"?`)) return;
+      if (!await showConfirmModal('Delete Balance Card', `Delete balance card "${card.name}"?`, 'Delete', true)) return;
       state.balanceCards = state.balanceCards.filter(c => c.id !== id);
       saveLocalBalances(state.balanceCards);
       $('balanceModal').classList.remove('open');
@@ -5971,6 +6380,79 @@
     state.txCatOverrides = loadLocalTxOverrides();
     state.activeLoans = loadLocalLoans() || [];
     renderSaving();
+
+    // Edit Transaction modal bindings
+    $('closeEditTx').addEventListener('click', () => $('editTxModal').classList.remove('open'));
+    $('editTxForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnSubmitEditTx');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      const payload = {
+        rowIndex: Number($('etRowIndex').value) || 0,
+        origTanggal: $('etOrigTanggal').value,
+        origNominal: Number($('etOrigNominal').value) || 0,
+        origDeskripsi: $('etOrigDeskripsi').value,
+        origCatatan: $('etOrigCatatan').value,
+        tanggal: $('etTanggal').value,
+        deskripsi: $('etDeskripsi').value.trim(),
+        nominal: Math.max(1, Number($('etNominal').value) || 0),
+        metode: $('etMetode').value,
+        purposeCategory: $('etKategori').value,
+        catatan: $('etCatatan').value.trim(),
+        cycle: state.activeCycle
+      };
+      const res = await sendTxMutation('updateExpense', payload);
+      btn.disabled = false;
+      btn.textContent = 'Save Changes';
+      $('editTxModal').classList.remove('open');
+      if (res.ok) {
+        renderAll();
+        showToast('Transaction updated in Google Sheet!');
+      } else if (res.corsPending) {
+        showToast('Update sent — syncing...');
+      } else {
+        showToast(res.error || 'Update Code.gs v9.0 to edit transactions.');
+      }
+    });
+
+    // In-app Confirm modal bindings
+    $('closeConfirm').addEventListener('click', () => closeConfirmModal(false));
+    $('btnConfirmCancel').addEventListener('click', () => closeConfirmModal(false));
+    $('btnConfirmOk').addEventListener('click', () => closeConfirmModal(true));
+
+    // Close top modal with Escape key & allow Enter/Space on role="button" rows
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+        if (openModals.length > 0) {
+          const top = openModals[openModals.length - 1];
+          if (top.id === 'confirmModal') {
+            closeConfirmModal(false);
+          } else if (top.id !== 'authModal') {
+            top.classList.remove('open');
+          }
+        }
+      } else if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute('role') === 'button' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
+    // Live formatted Rupiah preview on numeric amount inputs
+    ['fNominal', 'gTarget', 'gSaved', 'tAmount', 'bAmount', 'btAmount', 'lBalance', 'lInstallment', 'etNominal'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener('input', () => updateAmountPreview(id));
+    });
+
+    // Offline indicator
+    function updateOnlineBanner() {
+      const banner = $('offlineBanner');
+      if (banner) banner.classList.toggle('hide', navigator.onLine !== false);
+    }
+    window.addEventListener('online', () => { updateOnlineBanner(); maybeAutoSync(); });
+    window.addEventListener('offline', updateOnlineBanner);
+    updateOnlineBanner();
 
     loadDashboard();
   </script>

@@ -1,8 +1,11 @@
-const CACHE_NAME = 'family-finance-v16';
+const CACHE_NAME = 'family-finance-v17';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon.png',
   './assets/logos/jago.svg',
   './assets/logos/bca.svg',
   './assets/logos/sinarmas.png',
