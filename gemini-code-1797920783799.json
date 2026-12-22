@@ -1,0 +1,17 @@
+{
+  "name": "Family Finance",
+  "short_name": "Family Finance",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0F5C4D",
+  "theme_color": "#0F5C4D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
