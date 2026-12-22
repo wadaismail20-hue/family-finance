@@ -2299,8 +2299,8 @@
         <h3 id="balanceModalTitle">Add Balance Card</h3>
         <button class="close-btn" id="closeBalance" type="button">×</button>
       </div>
-      <p class="muted" style="margin-top:0;margin-bottom:12px;">
-        Track extra accounts, cash wallets, or reserves alongside your main Sheet balance (stored on this device).
+      <p class="muted" id="balanceModalDesc" style="margin-top:0;margin-bottom:12px;">
+        Track extra accounts, cash wallets, or reserves alongside your main Sheet balance.
       </p>
       <form id="balanceForm">
         <input id="bId" type="hidden" />
@@ -2620,7 +2620,9 @@
       savingGoals: [],
       goalsRemote: false,
       balanceCards: [],
+      balanceCardsRemote: false,
       mainTopUps: [],
+      mainTopUpsRemote: false,
       balanceTopUpMode: 'add',
       selectedBalanceTheme: 'lavender',
       hideBalances: localStorage.getItem(STORAGE_PRIVACY_KEY) === '1'
@@ -2897,6 +2899,24 @@
         state.goalsRemote = false;
       }
 
+      if (Array.isArray(raw.balanceCards)) {
+        state.balanceCards = normalizeBalances(raw.balanceCards);
+        state.balanceCardsRemote = true;
+        saveLocalBalances(state.balanceCards);
+      } else {
+        state.balanceCards = loadLocalBalances();
+        state.balanceCardsRemote = false;
+      }
+
+      if (Array.isArray(raw.mainTopUps)) {
+        state.mainTopUps = normalizeMainTopUps(raw.mainTopUps);
+        state.mainTopUpsRemote = true;
+        saveLocalMainTopUps(state.mainTopUps);
+      } else {
+        state.mainTopUps = loadLocalMainTopUps();
+        state.mainTopUpsRemote = false;
+      }
+
       return {
         siklusLabel: raw.siklusLabel || '',
         availableCycles: raw.availableCycles || [],
@@ -3086,7 +3106,8 @@
         const effBal = sheetBal + manualSum;
         const cycleLabel = cycle ? (cycle === 'ALL' ? 'All Cycles' : cleanCycleLabel(cycle)) : 'Current';
 
-        $('balanceTopUpMeta').textContent = `Main Balance: ${formatRp(effBal)} (Sheet ${formatRp(sheetBal)}${manualSum !== 0 ? ` ${manualSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(manualSum))}` : ''}) • Stored on this device.`;
+        const syncLbl = state.mainTopUpsRemote ? 'Synced with Google Sheet.' : 'Local only (update Code.gs to sync).';
+        $('balanceTopUpMeta').textContent = `Main Balance: ${formatRp(effBal)} (Sheet ${formatRp(sheetBal)}${manualSum !== 0 ? ` ${manualSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(manualSum))}` : ''}) • ${syncLbl}`;
 
         if (entries.length > 0) {
           const rowsHtml = entries.map(item => {
@@ -3112,7 +3133,8 @@
       } else {
         const card = (state.balanceCards || []).find(c => c.id === cardId);
         if (card) {
-          $('balanceTopUpMeta').textContent = `${card.name} current balance: ${formatRp(card.amount)} • Updates card directly on this device.`;
+          const cardSyncLbl = state.balanceCardsRemote ? 'Synced with Google Sheet.' : 'Local only (update Code.gs to sync).';
+          $('balanceTopUpMeta').textContent = `${card.name} current balance: ${formatRp(card.amount)} • ${cardSyncLbl}`;
         } else {
           $('balanceTopUpMeta').textContent = 'Select a balance card to adjust.';
         }
@@ -3138,13 +3160,59 @@
       $('balanceTopUpModal').classList.add('open');
     }
 
-    function deleteMainTopUp(id) {
+    async function sendBalanceSyncAction(action, payload, kind) {
+      const apiUrl = getApiUrl();
+      const pin = getPin();
+      if (!apiUrl || !pin) return { ok: false, localOnly: true };
+      const wasRemote = kind === 'mainTopUps' ? state.mainTopUpsRemote : state.balanceCardsRemote;
+      try {
+        const res = await fetchWithTimeout(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: pin, ...payload })
+        }, 15000);
+        if (res && res.ok !== false) {
+          const data = res.data || res;
+          if (kind === 'balanceCards' && data && Array.isArray(data.balanceCards)) {
+            state.balanceCards = normalizeBalances(data.balanceCards);
+            state.balanceCardsRemote = true;
+            saveLocalBalances(state.balanceCards);
+          } else if (kind === 'mainTopUps' && data && Array.isArray(data.mainTopUps)) {
+            state.mainTopUps = normalizeMainTopUps(data.mainTopUps);
+            state.mainTopUpsRemote = true;
+            saveLocalMainTopUps(state.mainTopUps);
+          }
+          return { ok: true, localOnly: false };
+        }
+        return { ok: false, localOnly: true };
+      } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
+        if (wasRemote && isCorsOrNet) {
+          setTimeout(() => { loadDashboard(); }, 1800);
+          return { ok: false, corsPending: true };
+        }
+        return { ok: false, localOnly: true };
+      }
+    }
+
+    async function deleteMainTopUp(id) {
       state.mainTopUps = (state.mainTopUps || []).filter(item => item.id !== id);
       saveLocalMainTopUps(state.mainTopUps);
       refreshBalanceTopUpMeta();
       renderBalanceCards();
       renderAnalytics();
-      showToast('Manual adjustment removed.');
+
+      const result = await sendBalanceSyncAction('deleteMainTopUp', { id }, 'mainTopUps');
+      if (result.ok) {
+        refreshBalanceTopUpMeta();
+        renderBalanceCards();
+        renderAnalytics();
+        showToast('Adjustment removed from Google Sheet.');
+      } else if (result.corsPending) {
+        showToast('Removal sent — syncing...');
+      } else {
+        showToast('Manual adjustment removed locally.');
+      }
     }
 
     function renderBalanceSwatches() {
@@ -3167,6 +3235,9 @@
       const isEdit = prefill && prefill.id;
       $('balanceModalTitle').textContent = isEdit ? 'Edit Balance Card' : 'Add Balance Card';
       $('btnSubmitBalance').textContent = isEdit ? 'Update Balance Card' : 'Save Balance Card';
+      $('balanceModalDesc').textContent = state.balanceCardsRemote
+        ? 'Synced with Google Sheet (Balance Cards tab) across all your devices.'
+        : 'Track extra accounts alongside your main Sheet balance (local only until Code.gs is updated).';
       $('bId').value = isEdit ? prefill.id : '';
       $('bName').value = (prefill && prefill.name) || '';
       $('bAmount').value = prefill && prefill.amount !== undefined ? prefill.amount : '';
@@ -3269,7 +3340,7 @@
       const extraCardsHtml = extraCards.map((c, idx) => {
         const theme = BALANCE_THEMES[c.theme] || BALANCE_THEMES.lavender;
         const darkClass = theme.darkBg ? ' dark-ink-off' : '';
-        const masked = c.code ? `••••  ${escapeHtml(c.code)}` : 'LOCAL CARD';
+        const masked = c.code ? `••••  ${escapeHtml(c.code)}` : (state.balanceCardsRemote ? 'SYNCED CARD' : 'LOCAL CARD');
         return `
           <div class="bcard bcard-extra${darkClass}" style="background:${theme.gradient};" onclick="editBalanceCardById('${escapeHtml(c.id)}')" role="button" tabindex="0">
             ${cardWaveSvg(idx + 1)}
@@ -3300,7 +3371,7 @@
                 </div>
                 <div style="text-align:right;min-width:0;max-width:54%;">
                   <div class="bcard-stat-lbl">${c.notes ? 'Note' : 'Storage'}</div>
-                  <div class="bcard-stat-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.notes ? escapeHtml(c.notes) : 'On this device'}</div>
+                  <div class="bcard-stat-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.notes ? escapeHtml(c.notes) : (state.balanceCardsRemote ? 'Google Sheet' : 'On this device')}</div>
                 </div>
               </div>
             </div>
@@ -4173,10 +4244,14 @@
       window.requestAnimationFrame(updateBalanceDots);
     }, { passive: true });
 
-    $('balanceForm').addEventListener('submit', (e) => {
+    $('balanceForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = $('btnSubmitBalance');
+      btn.disabled = true;
       const existingId = $('bId').value.trim();
       const isEdit = Boolean(existingId);
+      btn.textContent = 'Saving...';
+
       const card = {
         id: existingId || ('bal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         name: $('bName').value.trim(),
@@ -4194,10 +4269,22 @@
       saveLocalBalances(state.balanceCards);
       $('balanceModal').classList.remove('open');
       renderBalanceCards();
-      showToast(isEdit ? 'Balance card updated!' : 'Balance card added!');
+
+      const result = await sendBalanceSyncAction(isEdit ? 'updateBalanceCard' : 'addBalanceCard', card, 'balanceCards');
+      renderBalanceCards();
+      if (result.ok) {
+        showToast(isEdit ? 'Balance card updated in Google Sheet!' : 'Balance card saved to Google Sheet!');
+      } else if (result.corsPending) {
+        showToast('Saved — syncing with Google Sheet...');
+      } else {
+        showToast(isEdit ? 'Balance card updated locally.' : 'Balance card saved locally.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = isEdit ? 'Update Balance Card' : 'Save Balance Card';
     });
 
-    $('btnDeleteBalance').addEventListener('click', () => {
+    $('btnDeleteBalance').addEventListener('click', async () => {
       const id = $('bId').value.trim();
       const card = state.balanceCards.find(c => c.id === id);
       if (!card) return;
@@ -4206,14 +4293,24 @@
       saveLocalBalances(state.balanceCards);
       $('balanceModal').classList.remove('open');
       renderBalanceCards();
-      showToast('Balance card deleted.');
+
+      const result = await sendBalanceSyncAction('deleteBalanceCard', { id }, 'balanceCards');
+      renderBalanceCards();
+      if (result.ok) {
+        showToast('Balance card deleted from Google Sheet.');
+      } else if (result.corsPending) {
+        showToast('Removal sent — syncing...');
+      } else {
+        showToast('Balance card deleted locally.');
+      }
     });
 
     // Top Up Balance Card bindings (supports both Main Balance & extra cards)
     $('closeBalanceTopUp').addEventListener('click', () => $('balanceTopUpModal').classList.remove('open'));
     $('btCardId').addEventListener('change', refreshBalanceTopUpMeta);
-    $('balanceTopUpForm').addEventListener('submit', (e) => {
+    $('balanceTopUpForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const btn = $('btnSubmitBalanceTopUp');
       const cardId = $('btCardId').value || 'MAIN';
       const rawAmt = Math.abs(Number($('btAmount').value) || 0);
       if (!rawAmt) {
@@ -4223,6 +4320,9 @@
       const isAdd = state.balanceTopUpMode !== 'sub';
       const delta = isAdd ? rawAmt : -rawAmt;
       const note = $('btNote').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
 
       if (cardId === 'MAIN') {
         const entry = {
@@ -4237,17 +4337,40 @@
         $('balanceTopUpModal').classList.remove('open');
         renderBalanceCards();
         renderAnalytics();
-        showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to Main Balance!` : `Subtracted ${formatRpPlain(rawAmt)} from Main Balance.`);
+
+        const result = await sendBalanceSyncAction('addMainTopUp', entry, 'mainTopUps');
+        renderBalanceCards();
+        renderAnalytics();
+        if (result.ok) {
+          showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} & synced!` : `Subtracted ${formatRpPlain(rawAmt)} & synced!`);
+        } else if (result.corsPending) {
+          showToast('Saved — syncing with Google Sheet...');
+        } else {
+          showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} locally.` : `Subtracted ${formatRpPlain(rawAmt)} locally.`);
+        }
       } else {
         const card = (state.balanceCards || []).find(c => c.id === cardId);
-        if (!card) return;
-        const updated = { ...card, amount: (Number(card.amount) || 0) + delta };
-        state.balanceCards = state.balanceCards.map(c => c.id === cardId ? updated : c);
-        saveLocalBalances(state.balanceCards);
-        $('balanceTopUpModal').classList.remove('open');
-        renderBalanceCards();
-        showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to ${card.name}!` : `Subtracted ${formatRpPlain(rawAmt)} from ${card.name}.`);
+        if (card) {
+          const updated = { ...card, amount: (Number(card.amount) || 0) + delta };
+          state.balanceCards = state.balanceCards.map(c => c.id === cardId ? updated : c);
+          saveLocalBalances(state.balanceCards);
+          $('balanceTopUpModal').classList.remove('open');
+          renderBalanceCards();
+
+          const result = await sendBalanceSyncAction('updateBalanceCard', updated, 'balanceCards');
+          renderBalanceCards();
+          if (result.ok) {
+            showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to ${card.name} & synced!` : `Subtracted ${formatRpPlain(rawAmt)} from ${card.name} & synced!`);
+          } else if (result.corsPending) {
+            showToast('Saved — syncing with Google Sheet...');
+          } else {
+            showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to ${card.name} locally.` : `Subtracted ${formatRpPlain(rawAmt)} from ${card.name} locally.`);
+          }
+        }
       }
+
+      btn.disabled = false;
+      btn.textContent = isAdd ? 'Add to Card Balance' : 'Subtract from Card Balance';
     });
 
     if ('serviceWorker' in navigator) {
