@@ -509,6 +509,7 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxDvXgbqulzaH7ux4HvNAvdgZUX15Aga8QfpC9zYq3TClj4Sh7HpcV74VjYSH3eLOXA/exec';
     const STORAGE_URL_KEY = 'ff_api_url';
     const STORAGE_PIN_KEY = 'ff_api_pin';
+    const ID_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
     const state = {
       data: null,
@@ -530,6 +531,50 @@
       }[m]));
     }
 
+    function parseSheetDate(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return null;
+      const isDateLike = /GMT|UTC|\(\w+.*Time\)/i.test(s) ||
+        /^[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(s) ||
+        /^\d{4}-\d{2}-\d{2}(T|\s|$)/.test(s);
+      if (!isDateLike) return null;
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatCycleLabel(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return '';
+      if (s === 'ALL') return 'Semua Siklus';
+      const d = parseSheetDate(s);
+      if (!d) return s;
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: 'numeric'
+      }).formatToParts(d);
+      const m = Number(parts.find(p => p.type === 'month')?.value || 1);
+      const y = parts.find(p => p.type === 'year')?.value || '';
+      return `${ID_MONTHS[m - 1] || m} ${y}`.trim();
+    }
+
+    function formatShortDate(val) {
+      const s = String(val ?? '').trim();
+      if (!s) return '';
+      const d = parseSheetDate(s);
+      if (!d) return s;
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Jakarta',
+        year: 'numeric',
+        month: 'numeric',
+        day: '2-digit'
+      }).formatToParts(d);
+      const day = parts.find(p => p.type === 'day')?.value || '';
+      const m = Number(parts.find(p => p.type === 'month')?.value || 1);
+      const y = parts.find(p => p.type === 'year')?.value || '';
+      return `${day} ${ID_MONTHS[m - 1] || m} ${y}`.trim();
+    }
+
     function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
@@ -537,11 +582,43 @@
       setTimeout(() => t.classList.remove('show'), 2600);
     }
 
-    function getApiUrl() {
-      const saved = (localStorage.getItem(STORAGE_URL_KEY) || '').trim();
-      if (saved) return saved;
-      if (DEFAULT_API_URL && !DEFAULT_API_URL.includes('GANTI_DENGAN_')) return DEFAULT_API_URL.trim();
+    function cleanApiUrl(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/\?.*$/, '');
+    }
+
+    function isValidAppsScriptUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/i.test(url);
+    }
+
+    function getDefaultApiUrl() {
+      const def = cleanApiUrl(DEFAULT_API_URL);
+      if (def && !def.includes('GANTI_DENGAN_') && isValidAppsScriptUrl(def)) {
+        return def;
+      }
       return '';
+    }
+
+    function getApiUrl() {
+      const savedRaw = localStorage.getItem(STORAGE_URL_KEY);
+      const saved = cleanApiUrl(savedRaw);
+      if (saved) {
+        if (isValidAppsScriptUrl(saved) && !saved.includes('GANTI_DENGAN_')) {
+          if (saved !== savedRaw) localStorage.setItem(STORAGE_URL_KEY, saved);
+          return saved;
+        }
+        // Hapus URL lama/salah yang mengunci localStorage
+        localStorage.removeItem(STORAGE_URL_KEY);
+      }
+      return getDefaultApiUrl();
+    }
+
+    function resetToDefaultApiUrl() {
+      localStorage.removeItem(STORAGE_URL_KEY);
+      showToast('URL direset ke default');
+      loadDashboard();
     }
 
     function getPin() {
@@ -559,8 +636,30 @@
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { ...options, signal: ctrl.signal });
-        return await res.json();
+        // Tanpa header kustom / Content-Type: application/json agar bebas CORS preflight
+        const fetchOpts = {
+          method: options.method || 'GET',
+          redirect: 'follow',
+          credentials: 'omit',
+          signal: ctrl.signal
+        };
+        if (options.body !== undefined) {
+          fetchOpts.body = options.body;
+        }
+        const res = await fetch(url, fetchOpts);
+        const text = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''} dari server Apps Script.`);
+        }
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          const looksLikeHtml = /<html|<!doctype|ServiceLogin|accounts\.google\.com/i.test(text);
+          if (looksLikeHtml) {
+            throw new Error('Apps Script mengembalikan halaman HTML/Login (bukan JSON). Pastikan deployment Web App diatur ke "Anyone" (Siapa saja).');
+          }
+          throw new Error('Respons server bukan JSON yang valid.');
+        }
       } finally {
         clearTimeout(timer);
       }
@@ -574,11 +673,15 @@
     }
 
     function setError(msg) {
+      const savedUrl = cleanApiUrl(localStorage.getItem(STORAGE_URL_KEY));
+      const defaultUrl = getDefaultApiUrl();
+      const hasCustomUrl = savedUrl && defaultUrl && savedUrl !== defaultUrl;
       $('statusArea').innerHTML = `
         <div class="card error-box">
           <div style="font-weight:700;margin-bottom:6px;">Gagal memuat data</div>
-          <div style="margin-bottom:12px;">${escapeHtml(msg)}</div>
+          <div style="margin-bottom:12px;line-height:1.45;">${escapeHtml(msg)}</div>
           <button class="btn" onclick="loadDashboard()">Coba Lagi</button>
+          ${hasCustomUrl ? `<button class="btn btn-outline" style="margin-top:8px;" onclick="resetToDefaultApiUrl()">Reset ke URL Default</button>` : ''}
           <button class="btn btn-outline" style="margin-top:8px;" onclick="openAuthModal(true)">Ubah URL / PIN</button>
         </div>`;
       $('updatedAt').textContent = 'Perlu cek koneksi / PIN';
@@ -619,8 +722,8 @@
         },
         categories: cats,
         transactions: txs,
-        sinkingFund: raw.sinkingFund || null,
-        debt: raw.debt || null
+        sinkingFund: raw.sinkingFund ?? null,
+        debt: raw.debt ?? null
       };
     }
 
@@ -653,10 +756,17 @@
         $('fabAdd').classList.remove('hide');
         renderAll();
       } catch (err) {
-        if (err.name === 'AbortError') {
+        const rawMsg = String(err && err.message || '');
+        if (err && err.name === 'AbortError') {
           setError('Koneksi timeout (>15 detik). Pastikan URL /exec benar & coba lagi.');
+        } else if (err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg)) {
+          setError(
+            `${rawMsg || 'Failed to fetch'} — Browser gagal mengambil data dari Apps Script (sering terjadi karena redirect CORS). ` +
+            'Pastikan: (1) Deployment Apps Script diset ke "Anyone" (Siapa saja), bukan "Anyone with Google account"; ' +
+            '(2) URL /exec sudah benar; (3) Tidak diblokir ekstensi/AdBlock.'
+          );
         } else {
-          setError(err.message || 'Tidak bisa menghubungi Google Apps Script.');
+          setError(rawMsg || 'Tidak bisa menghubungi Google Apps Script.');
         }
       }
     }
@@ -666,13 +776,18 @@
       if (!d) return;
 
       $('updatedAt').textContent = `Diperbarui ${d.updatedAt || 'baru saja'}`;
-      $('cycleLabel').textContent = d.siklusLabel || `Siklus ${d.activeCycle}`;
+      const formattedActive = formatCycleLabel(d.activeCycle);
+      const rawLabel = d.siklusLabel || '';
+      $('cycleLabel').textContent = rawLabel && !/GMT|UTC|\(\w+.*Time\)/i.test(rawLabel)
+        ? rawLabel
+        : (formattedActive ? `Siklus ${formattedActive}` : 'Siklus aktif');
 
-      // Dropdown siklus
+      // Dropdown siklus (value tetap raw untuk query backend, label dirapikan)
       const sel = $('cycleSelect');
-      sel.innerHTML = (d.availableCycles || []).map(c =>
-        `<option value="${escapeHtml(c)}" ${c === d.activeCycle ? 'selected' : ''}>${escapeHtml(c)}</option>`
-      ).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>Semua Siklus</option>`;
+      sel.innerHTML = (d.availableCycles || []).map(c => {
+        const label = formatCycleLabel(c);
+        return `<option value="${escapeHtml(c)}" ${c === d.activeCycle ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      }).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>Semua Siklus</option>`;
 
       // Hero & KPI
       $('heroSisaCash').textContent = formatRp(d.kpi.sisaCash);
@@ -726,7 +841,7 @@
         <div class="tx-item">
           <div>
             <div class="tx-desc">${escapeHtml(t.deskripsi || '-')}</div>
-            <div class="tx-meta">${escapeHtml(t.tanggal)} • ${escapeHtml(t.kategori)} • ${escapeHtml(t.metode || 'Cash')}</div>
+            <div class="tx-meta">${escapeHtml(formatShortDate(t.tanggal))} • ${escapeHtml(t.kategori)} • ${escapeHtml(t.metode || 'Cash')}</div>
             ${t.catatan ? `<div class="tx-meta">${escapeHtml(t.catatan)}</div>` : ''}
           </div>
           <div class="tx-amt">${formatRp(t.nominal)}</div>
@@ -737,10 +852,51 @@
       const d = state.data;
       if (!d) return;
 
-      // Sinking Fund
+      // Sinking Fund: array 6 siklus [{ no, bulan, jatuhTempo, target, status, nominal, akumulasi }]
       const sf = d.sinkingFund;
-      if (sf && (sf.target || sf.terkumpul || sf.items)) {
-        const target = Number(sf.target) || 37000000;
+      const TARGET_HUNIAN = 37000000;
+
+      if (Array.isArray(sf) && sf.length > 0) {
+        const maxAkumulasi = sf.reduce((max, item) => Math.max(max, Number(item.akumulasi) || 0), 0);
+        const sumNominal = sf.reduce((sum, item) => sum + (Number(item.nominal) || 0), 0);
+        const terkumpul = maxAkumulasi > 0 ? maxAkumulasi : sumNominal;
+        const pct = Math.min(100, Math.round((terkumpul / TARGET_HUNIAN) * 100));
+        $('sfPct').textContent = `${pct}%`;
+
+        const rowsHtml = sf.map(item => {
+          const bulanLabel = formatCycleLabel(item.bulan || `Siklus ${item.no || ''}`);
+          const jatuhTempo = item.jatuhTempo ? formatShortDate(item.jatuhTempo) : '';
+          const status = item.status ? String(item.status) : '-';
+          const nominal = Number(item.nominal) || 0;
+          const akumulasi = Number(item.akumulasi) || 0;
+          const targetSiklus = Number(item.target) || 0;
+          const metaParts = [
+            jatuhTempo ? `Jatuh tempo ${jatuhTempo}` : '',
+            `Status: ${status}`,
+            targetSiklus > 0 ? `Target: ${formatRp(targetSiklus)}` : ''
+          ].filter(Boolean);
+          return `
+            <div class="tx-item">
+              <div>
+                <div class="tx-desc">${item.no ? `#${escapeHtml(item.no)} • ` : ''}${escapeHtml(bulanLabel)}</div>
+                <div class="tx-meta">${escapeHtml(metaParts.join(' • '))}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="tx-amt">${formatRp(nominal)}</div>
+                <div class="tx-meta">Akum: ${formatRp(akumulasi)}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        $('sinkingFundBox').innerHTML = `
+          <div class="hero-value" style="font-size:24px;margin:0 0 4px;">${formatRp(terkumpul)}</div>
+          <div class="muted">dari target ${formatRp(TARGET_HUNIAN)} (${sf.length} siklus)</div>
+          <div class="bar-bg" style="height:9px;margin:10px 0 12px;">
+            <div class="bar-fill progress-gold" style="width:${pct}%"></div>
+          </div>
+          <div>${rowsHtml}</div>`;
+      } else if (sf && !Array.isArray(sf) && (sf.target || sf.terkumpul || sf.items)) {
+        const target = Number(sf.target) || TARGET_HUNIAN;
         const saldo = Number(sf.terkumpul ?? sf.saldo ?? sf.total ?? 0);
         const pct = Math.min(100, Math.round((saldo / Math.max(1, target)) * 100));
         $('sfPct').textContent = `${pct}%`;
@@ -751,24 +907,50 @@
             <div class="bar-fill progress-gold" style="width:${pct}%"></div>
           </div>`;
       } else {
-        $('sfPct').textContent = 'Target';
+        $('sfPct').textContent = '0%';
         $('sinkingFundBox').innerHTML = '<div class="muted">Target Cadangan Hunian: Rp37.000.000 (kelola di tab Monthly Budget B33:H38).</div>';
       }
 
-      // Utang / Cicilan Aktif
+      // Utang / Cicilan Aktif Bank Jago: debt.jagoLoans [{ id, installment, dueDate, balance, paymentsLeft, finalMonth }]
       const debt = d.debt;
-      const items = (debt && (debt.activeLoans || debt.loans || debt.items)) || [];
-      const totalDebt = debt ? (debt.totalJagoBalance ?? debt.totalRemaining ?? debt.totalBalance ?? 0) : 0;
+      const items = (debt && (debt.jagoLoans || debt.activeLoans || debt.loans || debt.items)) || [];
+      const computedTotal = items.reduce((sum, item) => sum + (Number(item.balance ?? item.sisa ?? 0)), 0);
+      const totalDebt = debt && (debt.totalJagoBalance ?? debt.totalRemaining ?? debt.totalBalance) !== undefined
+        ? Number(debt.totalJagoBalance ?? debt.totalRemaining ?? debt.totalBalance)
+        : computedTotal;
       $('debtTotalBadge').textContent = formatRp(totalDebt);
 
-      $('debtList').innerHTML = items.length ? items.map(item => `
-        <div class="tx-item">
-          <div>
-            <div class="tx-desc">${escapeHtml(item.nama || item.name || item.loan || 'Pinjaman')}</div>
-            <div class="tx-meta">${escapeHtml(item.tenor || item.sisaTenor || item.status || '')}</div>
-          </div>
-          <div class="tx-amt">${formatRp(item.sisa || item.balance || item.cicilan || 0)}</div>
-        </div>`).join('') : '<div class="muted">Ringkasan cicilan mengikuti tab Debt & Payoff Schedule.</div>';
+      $('debtList').innerHTML = items.length ? items.map(item => {
+        const loanTitle = item.id || item.nama || item.name || item.loan || 'Pinjaman';
+        const balance = Number(item.balance ?? item.sisa ?? 0);
+        const installment = Number(item.installment ?? item.cicilan ?? 0);
+        const paymentsLeft = item.paymentsLeft ?? item.sisaTenor ?? item.tenor;
+        const dueDate = item.dueDate ? formatShortDate(item.dueDate) : '';
+        const finalMonth = item.finalMonth ? formatCycleLabel(item.finalMonth) : '';
+
+        const meta1 = [
+          installment > 0 ? `Cicilan: ${formatRp(installment)}/bln` : '',
+          paymentsLeft !== undefined && paymentsLeft !== '' ? `Sisa tenor: ${paymentsLeft}x` : ''
+        ].filter(Boolean).join(' • ');
+
+        const meta2 = [
+          dueDate ? `Jatuh tempo: ${dueDate}` : '',
+          finalMonth ? `Lunas: ${finalMonth}` : ''
+        ].filter(Boolean).join(' • ');
+
+        return `
+          <div class="tx-item">
+            <div>
+              <div class="tx-desc">${escapeHtml(loanTitle)}</div>
+              ${meta1 ? `<div class="tx-meta">${escapeHtml(meta1)}</div>` : ''}
+              ${meta2 ? `<div class="tx-meta">${escapeHtml(meta2)}</div>` : ''}
+            </div>
+            <div style="text-align:right;">
+              <div class="tx-amt">${formatRp(balance)}</div>
+              <div class="tx-meta">Sisa saldo</div>
+            </div>
+          </div>`;
+      }).join('') : '<div class="muted">Tidak ada cicilan aktif di Debt & Payoff Schedule.</div>';
     }
 
     function switchTab(tab) {
@@ -793,10 +975,10 @@
     $('txSearch').addEventListener('input', renderTransactions);
 
     $('btnSaveAuth').addEventListener('click', () => {
-      const url = $('inputApiUrl').value.trim().replace(/\?.*$/, '');
+      const url = cleanApiUrl($('inputApiUrl').value);
       const pin = $('inputPin').value.trim();
-      if (!url || !url.startsWith('https://')) {
-        showToast('URL /exec belum valid');
+      if (!url || !isValidAppsScriptUrl(url)) {
+        showToast('URL harus berformat https://script.google.com/macros/s/.../exec');
         return;
       }
       if (!pin) {

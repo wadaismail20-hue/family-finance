@@ -1,4 +1,4 @@
-const CACHE_NAME = 'family-finance-v3';
+const CACHE_NAME = 'family-finance-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
@@ -19,14 +19,20 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const url = event.request.url;
-  if (url.includes('script.google.com') || event.request.method !== 'GET') {
+  if (
+    event.request.method !== 'GET' ||
+    url.includes('script.google.com') ||
+    url.includes('script.googleusercontent.com')
+  ) {
     return;
   }
   event.respondWith(
     fetch(event.request)
       .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
         return res;
       })
       .catch(() => caches.match(event.request))
