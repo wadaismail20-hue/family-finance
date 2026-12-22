@@ -20,19 +20,17 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = event.request.url;
   if (
-    event.request.method !== 'GET' ||
     url.includes('script.google.com') ||
-    url.includes('script.googleusercontent.com')
+    url.includes('script.googleusercontent.com') ||
+    event.request.method !== 'GET'
   ) {
     return;
   }
   event.respondWith(
     fetch(event.request)
       .then(res => {
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         return res;
       })
       .catch(() => caches.match(event.request))
