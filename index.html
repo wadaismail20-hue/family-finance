@@ -244,6 +244,332 @@
       letter-spacing: 0.1px;
     }
 
+    /* BALANCE CARDS CAROUSEL */
+    .balance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .balance-header-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .combined-balance {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .balance-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      padding: 2px 18px 8px;
+      margin: 0 -18px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .balance-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .bcard {
+      flex: 0 0 88%;
+      min-width: 88%;
+      scroll-snap-align: start;
+      border-radius: 24px;
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+      transition: transform 0.15s ease;
+    }
+
+    .bcard:active {
+      transform: scale(0.985);
+    }
+
+    .bcard-main {
+      background:
+        radial-gradient(circle at 86% 14%, rgba(180, 243, 76, 0.24), transparent 46%),
+        radial-gradient(circle at 14% 92%, rgba(178, 184, 255, 0.14), transparent 50%),
+        linear-gradient(135deg, #1b241e 0%, #0f1311 58%, #182317 100%);
+      border: 1px solid rgba(180, 243, 76, 0.32);
+      color: var(--text);
+    }
+
+    .bcard-extra {
+      color: #0b0d0c;
+      cursor: pointer;
+    }
+
+    .bcard-extra.dark-ink-off {
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .bcard-wave {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .bcard-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .bcard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bcard-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .bcard-chip-dark {
+      width: 28px;
+      height: 20px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .bcard-chip-dark::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .bcard-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bcard-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bcard-main .bcard-pill {
+      background: rgba(180, 243, 76, 0.18);
+      color: var(--lime);
+      border: 1px solid rgba(180, 243, 76, 0.35);
+    }
+
+    .bcard-extra .bcard-pill {
+      background: rgba(11, 13, 12, 0.12);
+      color: #0b0d0c;
+    }
+
+    .bcard-extra.dark-ink-off .bcard-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .bcard-mid {
+      margin: 14px 0 12px;
+    }
+
+    .bcard-label {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.65;
+      margin-bottom: 3px;
+    }
+
+    .bcard-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .bcard-amount .rp {
+      font-size: 18px;
+      font-weight: 600;
+      opacity: 0.65;
+      margin-right: 3px;
+      letter-spacing: -0.2px;
+    }
+
+    .bcard-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      font-size: 11.5px;
+    }
+
+    .bcard-stat-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      opacity: 0.56;
+      margin-bottom: 1px;
+    }
+
+    .bcard-stat-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bcard-add {
+      flex: 0 0 58%;
+      min-width: 58%;
+      scroll-snap-align: start;
+      border-radius: 24px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(21, 24, 23, 0.72);
+      color: var(--text);
+      padding: 18px 16px;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .bcard-add:active {
+      transform: scale(0.98);
+      border-color: var(--lime);
+    }
+
+    .bcard-add-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--lime-soft);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bcard-add-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .bcard-add-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .bcard-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      margin: 4px 0 12px;
+    }
+
+    .bcard-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: width 0.18s ease, background 0.18s ease;
+    }
+
+    .bcard-dot.active {
+      width: 18px;
+      background: var(--lime);
+    }
+
+    .bcard-edit-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(11, 13, 12, 0.14);
+      color: #0b0d0c;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bcard-extra.dark-ink-off .bcard-edit-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      transform: scale(1.1);
+    }
+
     .action-pills {
       display: flex;
       align-items: center;
@@ -1299,14 +1625,14 @@
       <div id="statusArea"></div>
 
       <div id="homeContent" class="hide">
-        <div class="hero-block">
-          <div class="hero-caption">Remaining Balance</div>
-          <div class="hero-amount" id="heroRemaining"><span class="rp">Rp</span>0</div>
-          <div class="hero-meta-line">
+        <div class="balance-header">
+          <div class="balance-header-left" id="balanceHeaderLeft">
             <span class="obs-chip">Observation Mode</span>
-            <span id="heroMeta" class="num">Start Rp0 • Spent Rp0</span>
           </div>
+          <button type="button" class="section-link accent" id="btnAddBalance">+ Balance</button>
         </div>
+        <div class="balance-carousel" id="balanceCarousel"></div>
+        <div class="bcard-dots" id="balanceDots"></div>
 
         <div class="action-pills">
           <button type="button" class="pill-action primary-pill" id="btnQuickAdd">
@@ -1622,6 +1948,55 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="balanceModal" role="dialog" aria-modal="true" aria-labelledby="balanceModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="balanceModalTitle">Add Balance Card</h3>
+        <button class="close-btn" id="closeBalance" type="button">×</button>
+      </div>
+      <p class="muted" style="margin-top:0;margin-bottom:12px;">
+        Track extra accounts, cash wallets, or reserves alongside your main Sheet balance (stored on this device).
+      </p>
+      <form id="balanceForm">
+        <input id="bId" type="hidden" />
+        <div class="field">
+          <label for="bName">Card Name</label>
+          <input id="bName" type="text" placeholder="e.g. BCA Reserve, Cash Wallet, Joint Account" required />
+        </div>
+        <div class="field">
+          <label for="bAmount">Balance Amount (Rp)</label>
+          <input id="bAmount" type="number" inputmode="numeric" placeholder="5000000" required />
+        </div>
+        <div class="field">
+          <label for="bType">Account Type</label>
+          <select class="field-select" id="bType">
+            <option value="Bank">Bank</option>
+            <option value="Savings">Savings</option>
+            <option value="Cash">Cash</option>
+            <option value="E-Wallet">E-Wallet</option>
+            <option value="Investment">Investment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bCode">Short Label / Last 4 Digits (optional)</label>
+          <input id="bCode" type="text" maxlength="6" placeholder="e.g. 4421 or CASH" />
+        </div>
+        <div class="field">
+          <label>Card Color</label>
+          <div class="swatch-row" id="balanceSwatchRow"></div>
+        </div>
+        <div class="field">
+          <label for="bNotes">Notes (optional)</label>
+          <input id="bNotes" type="text" placeholder="Short note about this balance" />
+        </div>
+        <button class="btn" id="btnSubmitBalance" type="submit">Save Balance Card</button>
+        <button class="btn btn-outline hide" id="btnDeleteBalance" type="button" style="margin-top:8px;color:var(--danger);border-color:rgba(251,113,133,0.35);">Delete Balance Card</button>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1630,6 +2005,58 @@
     const STORAGE_PIN_KEY = 'ff_api_pin';
     const STORAGE_GOALS_KEY = 'ff_saving_goals_v1';
     const STORAGE_PRIVACY_KEY = 'ff_hide_balances';
+    const STORAGE_BALANCES_KEY = 'ff_balance_cards_v1';
+
+    const BALANCE_THEMES = {
+      obsidian: {
+        label: 'Obsidian',
+        swatch: '#1f2924',
+        gradient: 'radial-gradient(circle at 86% 14%, rgba(180,243,76,0.18), transparent 46%), linear-gradient(135deg, #1b221e 0%, #0f1311 100%)',
+        darkBg: true
+      },
+      lavender: {
+        label: 'Lavender',
+        swatch: '#b2b8ff',
+        gradient: 'linear-gradient(135deg, #c2c7ff 0%, #96a2ff 100%)',
+        darkBg: false
+      },
+      lime: {
+        label: 'Lime',
+        swatch: '#b4f34c',
+        gradient: 'linear-gradient(135deg, #b4f34c 0%, #cff97e 100%)',
+        darkBg: false
+      },
+      mint: {
+        label: 'Mint',
+        swatch: '#4ade80',
+        gradient: 'linear-gradient(135deg, #86efac 0%, #4ade80 100%)',
+        darkBg: false
+      },
+      teal: {
+        label: 'Teal',
+        swatch: '#2dd4bf',
+        gradient: 'linear-gradient(135deg, #5eead4 0%, #2dd4bf 100%)',
+        darkBg: false
+      },
+      sky: {
+        label: 'Sky',
+        swatch: '#7dd3fc',
+        gradient: 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)',
+        darkBg: false
+      },
+      peach: {
+        label: 'Peach',
+        swatch: '#fb923c',
+        gradient: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
+        darkBg: false
+      },
+      rose: {
+        label: 'Rose',
+        swatch: '#fda4af',
+        gradient: 'linear-gradient(135deg, #fecdd3 0%, #fda4af 100%)',
+        darkBg: false
+      }
+    };
 
     // Virtual card & brand configurations
     const BRANDS = {
@@ -1799,6 +2226,8 @@
       analyticsActiveIdx: null,
       savingGoals: [],
       goalsRemote: false,
+      balanceCards: [],
+      selectedBalanceTheme: 'lavender',
       hideBalances: localStorage.getItem(STORAGE_PRIVACY_KEY) === '1'
     };
 
@@ -2157,6 +2586,204 @@
       }
     }
 
+    function normalizeBalances(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(c => c && c.name)
+        .map(c => ({
+          id: String(c.id || ('bal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+          name: String(c.name || 'Balance Card').trim(),
+          amount: Number(c.amount) || 0,
+          type: String(c.type || 'Bank').trim(),
+          code: String(c.code || '').trim().toUpperCase().slice(0, 6),
+          theme: BALANCE_THEMES[c.theme] ? c.theme : 'lavender',
+          notes: String(c.notes || '').trim()
+        }));
+    }
+
+    function loadLocalBalances() {
+      try {
+        const raw = localStorage.getItem(STORAGE_BALANCES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? normalizeBalances(parsed) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalBalances(list) {
+      try {
+        localStorage.setItem(STORAGE_BALANCES_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    function renderBalanceSwatches() {
+      const row = $('balanceSwatchRow');
+      if (!row) return;
+      row.innerHTML = Object.keys(BALANCE_THEMES).map(key => {
+        const t = BALANCE_THEMES[key];
+        const active = state.selectedBalanceTheme === key ? ' active' : '';
+        return `<button type="button" class="swatch-btn${active}" style="background:${t.swatch};" title="${escapeHtml(t.label)}" aria-label="${escapeHtml(t.label)}" onclick="selectBalanceTheme('${key}')"></button>`;
+      }).join('');
+    }
+
+    function selectBalanceTheme(theme) {
+      if (!BALANCE_THEMES[theme]) return;
+      state.selectedBalanceTheme = theme;
+      renderBalanceSwatches();
+    }
+
+    function openBalanceModal(prefill) {
+      const isEdit = prefill && prefill.id;
+      $('balanceModalTitle').textContent = isEdit ? 'Edit Balance Card' : 'Add Balance Card';
+      $('btnSubmitBalance').textContent = isEdit ? 'Update Balance Card' : 'Save Balance Card';
+      $('bId').value = isEdit ? prefill.id : '';
+      $('bName').value = (prefill && prefill.name) || '';
+      $('bAmount').value = prefill && prefill.amount !== undefined ? prefill.amount : '';
+      $('bType').value = (prefill && prefill.type) || 'Bank';
+      $('bCode').value = (prefill && prefill.code) || '';
+      $('bNotes').value = (prefill && prefill.notes) || '';
+      state.selectedBalanceTheme = (prefill && BALANCE_THEMES[prefill.theme]) ? prefill.theme : 'lavender';
+      renderBalanceSwatches();
+      $('btnDeleteBalance').classList.toggle('hide', !isEdit);
+      $('balanceModal').classList.add('open');
+    }
+
+    function editBalanceCardById(id) {
+      const card = state.balanceCards.find(c => c.id === id);
+      if (!card) return;
+      openBalanceModal(card);
+    }
+
+    function updateBalanceDots() {
+      const carousel = $('balanceCarousel');
+      const dots = $('balanceDots');
+      if (!carousel || !dots) return;
+      const dotEls = dots.querySelectorAll('.bcard-dot');
+      if (!dotEls.length) return;
+      const cards = carousel.querySelectorAll('.bcard, .bcard-add');
+      if (!cards.length) return;
+      const scrollLeft = carousel.scrollLeft;
+      let activeIdx = 0;
+      let minDist = Infinity;
+      cards.forEach((el, i) => {
+        const dist = Math.abs((el.offsetLeft - carousel.offsetLeft) - scrollLeft);
+        if (dist < minDist) {
+          minDist = dist;
+          activeIdx = i;
+        }
+      });
+      dotEls.forEach((dot, i) => dot.classList.toggle('active', i === activeIdx));
+    }
+
+    function renderBalanceCards() {
+      const d = state.data;
+      if (!d) return;
+
+      const extraCards = state.balanceCards || [];
+      const mainBal = Number(d.kpi.sisaCash) || 0;
+      const extraSum = extraCards.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+      const totalCombined = mainBal + extraSum;
+      const totalCardCount = 1 + extraCards.length;
+
+      // Header combined balance summary when user has > 1 balance card
+      $('balanceHeaderLeft').innerHTML = extraCards.length > 0
+        ? `<span class="obs-chip">Observation Mode</span><span class="combined-balance num">Total ${formatRp(totalCombined)} • ${totalCardCount} cards</span>`
+        : `<span class="obs-chip">Observation Mode</span>`;
+
+      const mainCardHtml = `
+        <div class="bcard bcard-main">
+          <svg class="bcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none">
+            <path d="M-20 130 C 70 60, 165 190, 340 70 L 340 200 L -20 200 Z" fill="rgba(180,243,76,0.08)"/>
+            <path d="M-10 38 C 100 96, 200 -12, 340 68" fill="none" stroke="rgba(180,243,76,0.18)" stroke-width="1.4"/>
+          </svg>
+          <div class="bcard-inner">
+            <div class="bcard-top">
+              <div class="bcard-title-row">
+                <span class="bcard-chip-dark"></span>
+                <span class="bcard-name">Main Balance</span>
+              </div>
+              <span class="bcard-pill">Primary • Sheet</span>
+            </div>
+            <div class="bcard-mid">
+              <div class="bcard-label">Remaining Balance</div>
+              <div class="bcard-amount">${formatRpHeroHtml(mainBal)}</div>
+            </div>
+            <div class="bcard-bottom">
+              <div>
+                <div class="bcard-stat-lbl">Starting</div>
+                <div class="bcard-stat-val">${formatRp(d.kpi.saldoAwal)}</div>
+              </div>
+              <div>
+                <div class="bcard-stat-lbl">Spent</div>
+                <div class="bcard-stat-val">${formatRp(d.kpi.totalSpent)}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="bcard-stat-lbl">Cycle</div>
+                <div class="bcard-stat-val" style="white-space:nowrap;">Day ${d.metrics.daysElapsed} • ${d.metrics.daysLeft}d</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      const extraCardsHtml = extraCards.map((c, idx) => {
+        const theme = BALANCE_THEMES[c.theme] || BALANCE_THEMES.lavender;
+        const darkClass = theme.darkBg ? ' dark-ink-off' : '';
+        const masked = c.code ? `••••  ${escapeHtml(c.code)}` : 'LOCAL CARD';
+        return `
+          <div class="bcard bcard-extra${darkClass}" style="background:${theme.gradient};" onclick="editBalanceCardById('${escapeHtml(c.id)}')" role="button" tabindex="0">
+            ${cardWaveSvg(idx + 1)}
+            <div class="bcard-inner">
+              <div class="bcard-top">
+                <div class="bcard-title-row" style="flex:1;">
+                  <span class="vcard-chip" style="${theme.darkBg ? 'background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);' : ''}"></span>
+                  <span class="bcard-name">${escapeHtml(c.name)}</span>
+                </div>
+                <button type="button" class="bcard-edit-btn" aria-label="Edit ${escapeHtml(c.name)}" onclick="event.stopPropagation();editBalanceCardById('${escapeHtml(c.id)}')">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </button>
+              </div>
+              <div class="bcard-mid">
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
+                  <div class="bcard-label" style="margin:0;">Account Balance</div>
+                  <span class="bcard-pill" style="padding:1px 7px;font-size:9.5px;">${escapeHtml(c.type)}</span>
+                </div>
+                <div class="bcard-amount">${formatRpHeroHtml(c.amount)}</div>
+              </div>
+              <div class="bcard-bottom">
+                <div>
+                  <div class="bcard-stat-lbl">Card / Ref</div>
+                  <div class="bcard-stat-val">${masked}</div>
+                </div>
+                <div style="text-align:right;min-width:0;max-width:54%;">
+                  <div class="bcard-stat-lbl">${c.notes ? 'Note' : 'Storage'}</div>
+                  <div class="bcard-stat-val" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.notes ? escapeHtml(c.notes) : 'On this device'}</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const addCardHtml = `
+        <button type="button" class="bcard-add" onclick="openBalanceModal(null)">
+          <span class="bcard-add-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </span>
+          <div class="bcard-add-title">Add Balance Card</div>
+          <div class="bcard-add-sub">Add reserves, cash wallet,<br/>or another bank account</div>
+        </button>`;
+
+      $('balanceCarousel').innerHTML = mainCardHtml + extraCardsHtml + addCardHtml;
+
+      const dotCount = 1 + extraCards.length + 1;
+      $('balanceDots').innerHTML = Array.from({ length: dotCount }, (_, i) =>
+        `<span class="bcard-dot${i === 0 ? ' active' : ''}"></span>`
+      ).join('');
+      updateBalanceDots();
+    }
+
     function renderAll() {
       const d = state.data;
       if (!d) return;
@@ -2170,9 +2797,8 @@
         return `<option value="${escapeHtml(c)}" ${c === d.activeCycle ? 'selected' : ''}>${escapeHtml(lbl)} Cycle</option>`;
       }).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>All Cycles</option>`;
 
-      // Hero
-      $('heroRemaining').innerHTML = formatRpHeroHtml(d.kpi.sisaCash);
-      $('heroMeta').textContent = `Start ${formatRp(d.kpi.saldoAwal)} • Spent ${formatRp(d.kpi.totalSpent)} • Day ${d.metrics.daysElapsed} (${d.metrics.daysLeft} left)`;
+      // Balance Cards Carousel (Main Balance + any extra user balance cards)
+      renderBalanceCards();
       renderPrivacyIcon();
 
       // Virtual Cards Carousel
@@ -2921,12 +3547,56 @@
       btn.textContent = 'Add to Saved Amount';
     });
 
+    // Balance Cards bindings
+    $('btnAddBalance').addEventListener('click', () => openBalanceModal(null));
+    $('closeBalance').addEventListener('click', () => $('balanceModal').classList.remove('open'));
+    $('balanceCarousel').addEventListener('scroll', () => {
+      window.requestAnimationFrame(updateBalanceDots);
+    }, { passive: true });
+
+    $('balanceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const existingId = $('bId').value.trim();
+      const isEdit = Boolean(existingId);
+      const card = {
+        id: existingId || ('bal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: $('bName').value.trim(),
+        amount: Number($('bAmount').value) || 0,
+        type: $('bType').value,
+        code: $('bCode').value.trim().toUpperCase().slice(0, 6),
+        theme: state.selectedBalanceTheme || 'lavender',
+        notes: $('bNotes').value.trim()
+      };
+      if (isEdit) {
+        state.balanceCards = state.balanceCards.map(c => c.id === card.id ? card : c);
+      } else {
+        state.balanceCards = [...state.balanceCards, card];
+      }
+      saveLocalBalances(state.balanceCards);
+      $('balanceModal').classList.remove('open');
+      renderBalanceCards();
+      showToast(isEdit ? 'Balance card updated!' : 'Balance card added!');
+    });
+
+    $('btnDeleteBalance').addEventListener('click', () => {
+      const id = $('bId').value.trim();
+      const card = state.balanceCards.find(c => c.id === id);
+      if (!card) return;
+      if (!confirm(`Delete balance card "${card.name}"?`)) return;
+      state.balanceCards = state.balanceCards.filter(c => c.id !== id);
+      saveLocalBalances(state.balanceCards);
+      $('balanceModal').classList.remove('open');
+      renderBalanceCards();
+      showToast('Balance card deleted.');
+    });
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Seed local goals in Saving tab right away even before auth finishes
+    // Seed local goals & extra balance cards right away even before auth finishes
     state.savingGoals = loadLocalGoals();
+    state.balanceCards = loadLocalBalances();
     renderSaving();
 
     loadDashboard();
