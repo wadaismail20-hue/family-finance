@@ -654,47 +654,69 @@
       color: var(--lime);
     }
 
-    .cards-carousel {
+    .cards-stack {
       display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      gap: 14px;
-      padding: 4px 18px 8px;
-      margin: 0 -18px;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
+      flex-direction: column;
+      padding: 4px 0 6px;
+      position: relative;
     }
 
-    .cards-carousel::-webkit-scrollbar {
-      display: none;
+    .cards-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
     }
 
     .vcard {
-      flex: 0 0 82%;
-      min-width: 82%;
-      scroll-snap-align: start;
-      border-radius: 24px;
-      padding: 18px 18px 16px;
+      width: 100%;
+      border-radius: 22px;
+      padding: 13px 16px 16px;
       position: relative;
       overflow: hidden;
       color: #0b0d0c;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      margin-bottom: -112px;
+      min-height: 164px;
+      transition: margin-bottom 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+      box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.26);
+    }
+
+    .vcard:last-child {
+      margin-bottom: 0;
+    }
+
+    .vcard.expanded {
+      margin-bottom: 12px;
+    }
+
+    .vcard.expanded:last-child {
+      margin-bottom: 0;
     }
 
     .vcard:active {
-      transform: scale(0.98);
+      transform: scale(0.99);
     }
 
     .vcard.dimmed {
-      opacity: 0.52;
+      filter: saturate(0.4) brightness(0.8);
     }
 
     .vcard.selected {
-      box-shadow: 0 0 0 2.5px #ffffff, 0 14px 30px rgba(0, 0, 0, 0.45);
-      opacity: 1;
+      filter: none;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.92), 0 14px 30px rgba(0, 0, 0, 0.45);
     }
 
     .vcard-wave {
@@ -711,7 +733,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 146px;
+      min-height: 135px;
     }
 
     .vcard-top {
@@ -719,18 +741,20 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      min-height: 26px;
     }
 
     .vcard-chip-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
     }
 
     .vcard-chip {
-      width: 30px;
-      height: 22px;
-      border-radius: 6px;
+      width: 26px;
+      height: 19px;
+      border-radius: 5px;
       background: rgba(11, 13, 12, 0.14);
       border: 1px solid rgba(11, 13, 12, 0.22);
       position: relative;
@@ -760,9 +784,28 @@
     }
 
     .vcard-provider {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vcard-top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .vcard-peek-amt {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.25px;
+      color: #0b0d0c;
+      transition: opacity 0.16s ease;
     }
 
     .vcard-badge {
@@ -773,6 +816,14 @@
       background: rgba(11, 13, 12, 0.12);
       color: #0b0d0c;
       white-space: nowrap;
+    }
+
+    .vcard.is-open .vcard-peek-amt {
+      display: none;
+    }
+
+    .vcard:not(.is-open) .vcard-badge {
+      display: none;
     }
 
     .vcard-number {
@@ -1653,10 +1704,13 @@
         </div>
 
         <div class="section-row">
-          <h2 class="section-title">My Cards</h2>
+          <h2 class="section-title" style="display:flex;align-items:center;">
+            <span>My Cards</span>
+            <span class="cards-count-badge" id="cardsCountBadge">0</span>
+          </h2>
           <button type="button" class="section-link" id="btnCardsAction">+ Add</button>
         </div>
-        <div class="cards-carousel" id="cardsCarousel"></div>
+        <div class="cards-stack" id="cardsStack"></div>
 
         <div class="white-sheet">
           <div class="sheet-handle"></div>
@@ -2801,18 +2855,28 @@
       renderBalanceCards();
       renderPrivacyIcon();
 
-      // Virtual Cards Carousel
+      // My Cards — Vertical Apple Wallet-style Card Stack
       const stats = getProviderStats(d.transactions);
-      const visibleKeys = stats.other.total > 0 ? [...CARD_ORDER, 'other'] : CARD_ORDER;
-      $('cardsCarousel').innerHTML = visibleKeys.map((k, idx) => {
+      const baseKeys = stats.other.total > 0 ? [...CARD_ORDER, 'other'] : [...CARD_ORDER];
+      const hasAnySpend = baseKeys.some(k => stats[k].total > 0);
+      const visibleKeys = hasAnySpend
+        ? baseKeys.sort((a, b) => stats[a].total - stats[b].total)
+        : [...baseKeys].reverse();
+
+      $('cardsCountBadge').textContent = `${visibleKeys.length}`;
+      $('cardsStack').innerHTML = visibleKeys.map((k, idx) => {
         const st = stats[k];
         const b = BRANDS[k];
+        const isLast = idx === visibleKeys.length - 1;
         const isSelected = state.homeCardFilter === k;
+        const isOpen = isSelected || isLast;
         const dimClass = st.total === 0 && !isSelected ? ' dimmed' : '';
         const selClass = isSelected ? ' selected' : '';
+        const expClass = isSelected ? ' expanded' : '';
+        const openClass = isOpen ? ' is-open' : '';
         const txnText = `${st.count} ${st.count === 1 ? 'txn' : 'txns'}`;
         return `
-          <div class="vcard${dimClass}${selClass}" style="background:${b.gradient};" onclick="toggleHomeCardFilter('${k}')" role="button" tabindex="0">
+          <div class="vcard${dimClass}${selClass}${expClass}${openClass}" data-card-key="${k}" style="background:${b.gradient};z-index:${idx + 1};" onclick="toggleHomeCardFilter('${k}')" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
             ${cardWaveSvg(idx)}
             <div class="vcard-inner">
               <div class="vcard-top">
@@ -2820,7 +2884,10 @@
                   <span class="vcard-chip"></span>
                   <span class="vcard-provider">${escapeHtml(b.label)}</span>
                 </div>
-                <span class="vcard-badge">${escapeHtml(b.badge)}</span>
+                <div class="vcard-top-right">
+                  <span class="vcard-peek-amt">${formatRp(st.total)}</span>
+                  <span class="vcard-badge">${escapeHtml(b.badge)}</span>
+                </div>
               </div>
               <div class="vcard-number">••••  ••••  ••••  ${escapeHtml(b.code)}</div>
               <div class="vcard-bottom">
@@ -2852,9 +2919,29 @@
       switchTab(state.activeTab);
     }
 
+    function syncCardsStackClasses() {
+      const stack = $('cardsStack');
+      if (!stack || !state.data) return;
+      const stats = getProviderStats(state.data.transactions);
+      const cards = stack.querySelectorAll('.vcard');
+      cards.forEach((el, idx) => {
+        const key = el.dataset.cardKey;
+        const isLast = idx === cards.length - 1;
+        const isSelected = state.homeCardFilter === key;
+        const isOpen = isSelected || isLast;
+        const total = (stats[key] && stats[key].total) || 0;
+        el.classList.toggle('selected', isSelected);
+        el.classList.toggle('expanded', isSelected);
+        el.classList.toggle('is-open', isOpen);
+        el.classList.toggle('dimmed', total === 0 && !isSelected);
+        el.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
     function toggleHomeCardFilter(key) {
       state.homeCardFilter = state.homeCardFilter === key ? 'ALL' : key;
-      renderAll();
+      syncCardsStackClasses();
+      renderHomeTransactions();
     }
 
     function buildTxRowHtml(t) {
@@ -3406,7 +3493,8 @@
     $('closeTopUp').addEventListener('click', () => $('topUpModal').classList.remove('open'));
     $('homeFilterChip').addEventListener('click', () => {
       state.homeCardFilter = 'ALL';
-      renderAll();
+      syncCardsStackClasses();
+      renderHomeTransactions();
     });
     $('btnSeeAllTx').addEventListener('click', () => {
       state.txFilter = state.homeCardFilter;
