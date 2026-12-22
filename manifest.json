@@ -1,6 +1,7 @@
 {
   "name": "Family Finance",
   "short_name": "Family Finance",
+  "description": "Personal and family finance tracker synced with Google Sheets.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0F5C4D",

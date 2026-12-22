@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
@@ -372,6 +372,138 @@
     }
     .toast.show { opacity: 1; }
     .hide { display: none !important; }
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    /* SAVING GOALS */
+    .goal-card {
+      background: #FAFDFC;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .goal-card:last-child { margin-bottom: 0; }
+    .goal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .goal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+    .goal-title-wrap { flex: 1; min-width: 0; }
+    .goal-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .goal-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .goal-amounts {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12.5px;
+      margin-top: 4px;
+    }
+    .goal-saved { font-size: 15px; font-weight: 800; color: var(--brand-dark); }
+    .goal-notes {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 7px;
+      line-height: 1.4;
+    }
+    .goal-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .btn-sm {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-sm.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #FECDCA;
+      background: var(--danger-soft);
+    }
+    .btn-sm:active { opacity: 0.78; }
+    .import-banner {
+      background: #FDF8EB;
+      border: 1px dashed #DFC272;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .import-banner-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6E5211;
+      margin-bottom: 3px;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip-btn:active { background: var(--brand-soft); }
+    .sync-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -380,50 +512,50 @@
     <div class="header-top">
       <div>
         <h1 class="app-title">Family Finance</h1>
-        <div class="app-sub" id="updatedAt">Menghubungkan ke Sheet...</div>
-        <span class="badge-obs">Mode Observasi • Per Bank</span>
+        <div class="app-sub" id="updatedAt">Connecting to Google Sheet...</div>
+        <span class="badge-obs">Observation Mode • By Bank</span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="btnSettings">PIN</button>
-        <button class="icon-btn" id="btnRefresh">↻</button>
+        <button class="icon-btn" id="btnSettings" title="Connection Settings">PIN</button>
+        <button class="icon-btn" id="btnRefresh" title="Refresh">↻ Refresh</button>
       </div>
     </div>
   </header>
 
   <main class="container">
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="ringkasan">Ringkasan</button>
-      <button class="tab-btn" data-tab="transaksi">Transaksi</button>
-      <button class="tab-btn" data-tab="hunian">Hunian</button>
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="transactions">Transactions</button>
+      <button class="tab-btn" data-tab="saving">Saving</button>
     </nav>
 
     <div id="statusArea"></div>
 
-    <!-- TAB RINGKASAN -->
-    <section id="tab-ringkasan" class="hide">
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview" class="hide">
       <div class="cycle-row">
-        <span class="muted" id="cycleLabel">Siklus aktif</span>
+        <span class="muted" id="cycleLabel">Active cycle</span>
         <select class="cycle-select" id="cycleSelect"></select>
       </div>
 
       <div class="card">
-        <div class="hero-label">Sisa Cash Riil</div>
+        <div class="hero-label">Remaining Cash</div>
         <div class="hero-value" id="heroSisaCash">Rp0</div>
         <div class="kpi-grid">
           <div class="kpi-box">
-            <div class="lbl">Saldo Awal</div>
+            <div class="lbl">Starting Cash</div>
             <div class="val" id="kpiSaldoAwal">Rp0</div>
           </div>
           <div class="kpi-box">
-            <div class="lbl">Total Keluar</div>
+            <div class="lbl">Total Spent</div>
             <div class="val" id="kpiTotalSpent">Rp0</div>
           </div>
           <div class="kpi-box">
-            <div class="lbl">Rata-rata / Hari</div>
+            <div class="lbl">Daily Average</div>
             <div class="val" id="kpiBurnRate">Rp0</div>
           </div>
           <div class="kpi-box">
-            <div class="lbl">Estimasi / Sisa Hari</div>
+            <div class="lbl">Est. / Remaining Day</div>
             <div class="val" id="kpiEstDaily">Rp0</div>
           </div>
         </div>
@@ -432,48 +564,54 @@
 
       <div class="card">
         <h2 class="card-title">
-          <span>Pengeluaran per Bank</span>
-          <span class="small-pill">Tap untuk filter</span>
+          <span>Spending by Bank</span>
+          <span class="small-pill">Tap to filter</span>
         </h2>
         <div class="bank-grid" id="bankGrid"></div>
       </div>
 
       <div class="card">
         <h2 class="card-title">
-          <span>Transaksi Rutin & Merchant</span>
+          <span>Recurring & Merchants</span>
           <span class="small-pill">Auto-detect</span>
         </h2>
         <div class="merchant-row" id="merchantRow"></div>
       </div>
     </section>
 
-    <!-- TAB TRANSAKSI -->
-    <section id="tab-transaksi" class="hide">
+    <!-- TRANSACTIONS TAB -->
+    <section id="tab-transactions" class="hide">
       <div class="card">
         <div class="field" style="margin-bottom:8px;">
-          <input type="search" id="txSearch" placeholder="Cari merchant, bank, atau catatan..." />
+          <input type="search" id="txSearch" placeholder="Search merchant, bank, category, or notes..." />
         </div>
         <div class="filter-pills" id="txFilterPills"></div>
-        <div class="muted" id="txSummary" style="margin-top:8px;">0 transaksi</div>
+        <div class="muted" id="txSummary" style="margin-top:8px;">0 transactions</div>
       </div>
       <div class="card">
         <div id="txList"></div>
       </div>
     </section>
 
-    <!-- TAB HUNIAN & UTANG -->
-    <section id="tab-hunian" class="hide">
+    <!-- SAVING GOALS & LOANS TAB -->
+    <section id="tab-saving" class="hide">
       <div class="card">
         <h2 class="card-title">
-          <span>Cadangan Hunian</span>
-          <span class="small-pill" id="sfPct">0%</span>
+          <span>Savings Goals</span>
+          <span class="small-pill" id="goalsPct">0%</span>
         </h2>
-        <div id="sinkingFundBox"></div>
+        <div id="goalsSummaryBox"></div>
+        <button class="btn" id="btnAddGoal" type="button" style="margin-top:12px;">+ Add Saving Goal</button>
+        <div class="sync-note">
+          <span id="goalsSyncStatus">Checking sync status...</span>
+        </div>
       </div>
+
+      <div id="goalsListBox"></div>
 
       <div class="card">
         <h2 class="card-title">
-          <span>Cicilan Aktif (Bank Jago)</span>
+          <span>Active Loans (Bank Jago)</span>
           <span class="small-pill" id="debtTotalBadge">Rp0</span>
         </h2>
         <div id="debtList"></div>
@@ -481,70 +619,129 @@
     </section>
   </main>
 
-  <button class="fab hide" id="fabAdd">+ Catat Cash</button>
+  <button class="fab hide" id="fabAdd">+ Add Cash</button>
 
-  <!-- MODAL LOGIN PIN & API URL -->
+  <!-- CONNECTION SETTINGS MODAL -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>Koneksi Family Finance</h3>
+        <h3>Connection Settings</h3>
         <button class="close-btn" id="closeAuth" type="button">×</button>
       </div>
       <p class="muted" style="margin-top:0;">
-        PIN disimpan hanya di HP ini (tidak pernah disimpan di GitHub).
+        Your PIN is stored only on this device (never saved to GitHub).
       </p>
       <div class="field">
-        <label for="inputApiUrl">URL Web App Apps Script (/exec)</label>
+        <label for="inputApiUrl">Apps Script Web App URL (/exec)</label>
         <input id="inputApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="field">
-        <label for="inputPin">PIN Rahasia (API_TOKEN)</label>
-        <input id="inputPin" type="password" inputmode="text" placeholder="Masukkan PIN sesuai Code.gs" />
+        <label for="inputPin">Secret PIN (API_TOKEN)</label>
+        <input id="inputPin" type="password" inputmode="text" placeholder="Enter PIN matching Code.gs" />
       </div>
-      <button class="btn" id="btnSaveAuth" type="button">Simpan & Muat Data</button>
+      <button class="btn" id="btnSaveAuth" type="button">Save & Load Data</button>
     </div>
   </div>
 
-  <!-- MODAL TAMBAH TRANSAKSI -->
+  <!-- ADD MANUAL EXPENSE MODAL -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>Catat Pengeluaran Manual</h3>
+        <h3>Add Manual Expense</h3>
         <button class="close-btn" id="closeAdd" type="button">×</button>
       </div>
       <form id="addForm">
         <div class="field">
-          <label for="fTanggal">Tanggal</label>
+          <label for="fTanggal">Date</label>
           <input id="fTanggal" type="date" required />
         </div>
         <div class="field">
-          <label for="fKategori">Kategori</label>
+          <label for="fKategori">Category</label>
           <select id="fKategori" required></select>
         </div>
         <div class="field">
-          <label for="fDeskripsi">Deskripsi / Merchant</label>
-          <input id="fDeskripsi" type="text" placeholder="Contoh: GoFood makan siang" required />
+          <label for="fDeskripsi">Description / Merchant</label>
+          <input id="fDeskripsi" type="text" placeholder="e.g. GoFood lunch" required />
         </div>
         <div class="field">
-          <label for="fNominal">Nominal (Rp)</label>
+          <label for="fNominal">Amount (Rp)</label>
           <input id="fNominal" type="number" inputmode="numeric" min="1" placeholder="25000" required />
         </div>
         <div class="field">
-          <label for="fMetode">Bank / Metode</label>
+          <label for="fMetode">Bank / Method</label>
           <select id="fMetode">
             <option value="BCA">BCA</option>
             <option value="Bank Jago">Bank Jago</option>
             <option value="Bank Sinarmas">Bank Sinarmas</option>
             <option value="BRI">BRI / Tokopedia Card</option>
-            <option value="Cash">Cash / Tunai</option>
+            <option value="Cash">Cash</option>
             <option value="Flazz / E-Money">Flazz / E-Money</option>
           </select>
         </div>
         <div class="field">
-          <label for="fCatatan">Catatan (opsional)</label>
-          <input id="fCatatan" type="text" placeholder="Tambahan info jika perlu" />
+          <label for="fCatatan">Notes (optional)</label>
+          <input id="fCatatan" type="text" placeholder="Additional details if needed" />
         </div>
-        <button class="btn" id="btnSubmitAdd" type="submit">Simpan ke Google Sheet</button>
+        <button class="btn" id="btnSubmitAdd" type="submit">Save to Google Sheet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT SAVING GOAL MODAL -->
+  <div class="modal-backdrop" id="goalModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="goalModalTitle">Add Saving Goal</h3>
+        <button class="close-btn" id="closeGoal" type="button">×</button>
+      </div>
+      <form id="goalForm">
+        <input id="gId" type="hidden" />
+        <div class="field">
+          <label for="gName">Goal Name</label>
+          <input id="gName" type="text" placeholder="e.g. House / Property, Car Down Payment, Emergency Fund" required />
+        </div>
+        <div class="field">
+          <label for="gTarget">Target Amount (Rp)</label>
+          <input id="gTarget" type="number" inputmode="numeric" min="1" placeholder="37000000" required />
+        </div>
+        <div class="field">
+          <label for="gSaved">Current Saved (Rp)</label>
+          <input id="gSaved" type="number" inputmode="numeric" min="0" placeholder="0" required />
+        </div>
+        <div class="field">
+          <label for="gTargetDate">Target Date (optional)</label>
+          <input id="gTargetDate" type="date" />
+        </div>
+        <div class="field">
+          <label for="gNotes">Notes (optional)</label>
+          <textarea id="gNotes" placeholder="Short note about this goal"></textarea>
+        </div>
+        <button class="btn" id="btnSubmitGoal" type="submit">Save Goal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP UP SAVING GOAL MODAL -->
+  <div class="modal-backdrop" id="topUpModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Top Up Saving Goal</h3>
+        <button class="close-btn" id="closeTopUp" type="button">×</button>
+      </div>
+      <p class="muted" id="topUpMeta" style="margin-top:0;"></p>
+      <form id="topUpForm">
+        <input id="tGoalId" type="hidden" />
+        <div class="field">
+          <label for="tAmount">Top Up Amount (Rp)</label>
+          <input id="tAmount" type="number" inputmode="numeric" min="1" placeholder="500000" required />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="setTopUpAmount(100000)">+100k</button>
+            <button type="button" class="chip-btn" onclick="setTopUpAmount(500000)">+500k</button>
+            <button type="button" class="chip-btn" onclick="setTopUpAmount(1000000)">+1M</button>
+            <button type="button" class="chip-btn" onclick="setTopUpAmount(5000000)">+5M</button>
+          </div>
+        </div>
+        <button class="btn" id="btnSubmitTopUp" type="submit">Add to Saved Amount</button>
       </form>
     </div>
   </div>
@@ -555,8 +752,9 @@
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxDvXgbqulzaH7ux4HvNAvdgZUX15Aga8QfpC9zYq3TClj4Sh7HpcV74VjYSH3eLOXA/exec';
     const STORAGE_URL_KEY = 'ff_api_url';
     const STORAGE_PIN_KEY = 'ff_api_pin';
+    const STORAGE_GOALS_KEY = 'ff_saving_goals_v1';
 
-    // Brand visual configs (inline SVG marks, tajam & aman offline)
+    // Brand visual configs (inline SVG marks, crisp & offline-safe)
     const BRANDS = {
       bca: {
         label: 'BCA', color: '#005BAC', bg: 'linear-gradient(135deg,#0066C0,#003E7E)',
@@ -621,11 +819,36 @@
       return null;
     }
 
+    function getGoalVisual(name) {
+      const s = String(name || '').toLowerCase();
+      if (/house|home|property|hunian|rent|mortgage/.test(s)) {
+        return { icon: '🏠', bg: 'linear-gradient(135deg,#0F5C4D,#1B8A73)', color: '#0F5C4D' };
+      }
+      if (/car|vehicle|motor|auto|dp/.test(s)) {
+        return { icon: '🚗', bg: 'linear-gradient(135deg,#0066C0,#003E7E)', color: '#005BAC' };
+      }
+      if (/emerg|darurat|safety|medical|health/.test(s)) {
+        return { icon: '🛡️', bg: 'linear-gradient(135deg,#D97706,#B45309)', color: '#D97706' };
+      }
+      if (/travel|trip|vacation|holiday|flight/.test(s)) {
+        return { icon: '✈️', bg: 'linear-gradient(135deg,#0284C7,#0369A1)', color: '#0284C7' };
+      }
+      if (/edu|school|tuition|kid|child|study/.test(s)) {
+        return { icon: '🎓', bg: 'linear-gradient(135deg,#7C3AED,#5B21B6)', color: '#7C3AED' };
+      }
+      if (/wed|nikah|family|baby/.test(s)) {
+        return { icon: '💛', bg: 'linear-gradient(135deg,#E11D48,#9F1239)', color: '#E11D48' };
+      }
+      return { icon: '🎯', bg: 'linear-gradient(135deg,#C8A24A,#A67C2E)', color: '#C8A24A' };
+    }
+
     const state = {
       data: null,
       activeCycle: '',
-      activeTab: 'ringkasan',
-      txFilter: 'ALL'
+      activeTab: 'overview',
+      txFilter: 'ALL',
+      savingGoals: [],
+      goalsRemote: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -637,8 +860,9 @@
 
     function formatRpCompact(n) {
       const val = Number(n) || 0;
-      if (val >= 1e6) return 'Rp' + (val / 1e6).toFixed(1).replace('.0', '') + 'jt';
-      if (val >= 1e3) return 'Rp' + Math.round(val / 1e3) + 'rb';
+      if (val >= 1e9) return 'Rp' + (val / 1e9).toFixed(1).replace('.0', '') + 'B';
+      if (val >= 1e6) return 'Rp' + (val / 1e6).toFixed(1).replace('.0', '') + 'M';
+      if (val >= 1e3) return 'Rp' + Math.round(val / 1e3) + 'k';
       return formatRp(val);
     }
 
@@ -647,7 +871,24 @@
       if (/GMT|Western Indonesia Time/i.test(s)) {
         const dt = new Date(s);
         if (!isNaN(dt)) {
-          return dt.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+          return dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
+        }
+      }
+      return s;
+    }
+
+    function formatShortDate(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      }
+      if (/GMT|Western Indonesia Time|^\d{4}-\d{2}-\d{2}T/i.test(s)) {
+        const dt = new Date(s);
+        if (!isNaN(dt)) {
+          return dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' });
         }
       }
       return s;
@@ -663,7 +904,7 @@
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function getApiUrl() {
@@ -674,6 +915,38 @@
 
     function getPin() {
       return (localStorage.getItem(STORAGE_PIN_KEY) || '').trim();
+    }
+
+    function loadLocalGoals() {
+      try {
+        const raw = localStorage.getItem(STORAGE_GOALS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? normalizeGoals(parsed) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalGoals(goals) {
+      try {
+        localStorage.setItem(STORAGE_GOALS_KEY, JSON.stringify(goals));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    function normalizeGoals(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(g => g && (g.name || g.id))
+        .map(g => ({
+          id: String(g.id || ('goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+          name: String(g.name || 'Untitled Goal').trim(),
+          target: Math.max(0, Number(g.target) || 0),
+          saved: Math.max(0, Number(g.saved) || 0),
+          targetDate: g.targetDate ? String(g.targetDate).slice(0, 10) : '',
+          notes: g.notes ? String(g.notes).trim() : ''
+        }));
     }
 
     function openAuthModal(showClose) {
@@ -703,7 +976,7 @@
           if (settled) return;
           settled = true;
           cleanup();
-          const err = new Error('Koneksi timeout (>15 detik).');
+          const err = new Error('Request timed out (>15s).');
           err.name = 'AbortError';
           reject(err);
         }, timeoutMs);
@@ -719,7 +992,7 @@
           if (settled) return;
           settled = true;
           cleanup();
-          reject(new Error('Gagal memuat skrip JSONP dari Apps Script. Pastikan deployment Web App diset ke "Anyone" (Siapa saja) dan tidak diblokir AdBlock/ekstensi.'));
+          reject(new Error('Failed to load JSONP script from Apps Script. Make sure deployment access is set to "Anyone" and not blocked by an ad blocker.'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -739,12 +1012,12 @@
           credentials: 'omit',
           signal: ctrl.signal
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status} dari server`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} from server`);
         const text = await res.text();
         try {
           return JSON.parse(text);
         } catch {
-          throw new Error('Respons server bukan JSON (cek izin deployment Anyone).');
+          throw new Error('Server response was not valid JSON (check Web App "Anyone" access).');
         }
       } finally {
         clearTimeout(timer);
@@ -753,20 +1026,20 @@
 
     function setLoading(msg) {
       $('statusArea').innerHTML = `<div class="card empty">${escapeHtml(msg)}</div>`;
-      $('tab-ringkasan').classList.add('hide');
-      $('tab-transaksi').classList.add('hide');
-      $('tab-hunian').classList.add('hide');
+      $('tab-overview').classList.add('hide');
+      $('tab-transactions').classList.add('hide');
+      $('tab-saving').classList.add('hide');
     }
 
     function setError(msg) {
       $('statusArea').innerHTML = `
         <div class="card error-box">
-          <div style="font-weight:700;margin-bottom:6px;">Gagal memuat data</div>
+          <div style="font-weight:700;margin-bottom:6px;">Failed to load data</div>
           <div style="margin-bottom:12px;">${escapeHtml(msg)}</div>
-          <button class="btn" onclick="loadDashboard()">Coba Lagi</button>
-          <button class="btn btn-outline" style="margin-top:8px;" onclick="openAuthModal(true)">Ubah URL / PIN</button>
+          <button class="btn" onclick="loadDashboard()">Retry</button>
+          <button class="btn btn-outline" style="margin-top:8px;" onclick="openAuthModal(true)">Edit URL / PIN</button>
         </div>`;
-      $('updatedAt').textContent = 'Perlu cek koneksi / PIN';
+      $('updatedAt').textContent = 'Check connection / PIN';
     }
 
     function normalizeData(raw) {
@@ -781,6 +1054,17 @@
 
       const daysElapsed = Math.max(1, Number(m.daysElapsed) || 1);
       const daysLeft = Math.max(0, m.daysLeft !== undefined ? Number(m.daysLeft) : 30);
+
+      // Handle savingGoals from backend or fall back to localStorage
+      if (Array.isArray(raw.savingGoals)) {
+        state.savingGoals = normalizeGoals(raw.savingGoals);
+        state.goalsRemote = true;
+        saveLocalGoals(state.savingGoals);
+      } else {
+        state.savingGoals = loadLocalGoals();
+        state.goalsRemote = false;
+      }
+
       return {
         siklusLabel: raw.siklusLabel || '',
         availableCycles: raw.availableCycles || [],
@@ -814,20 +1098,20 @@
       const pin = getPin();
       if (!apiUrl || !pin) {
         openAuthModal(false);
-        setLoading('Masukkan PIN untuk memuat data dari Monthly Budgeting.');
+        setLoading('Enter your Web App URL and PIN to load data from Monthly Budgeting.');
         return;
       }
 
-      setLoading('Mengambil data dari Monthly Budgeting...');
+      setLoading('Loading data from Monthly Budgeting...');
       const selected = cycle !== undefined ? cycle : state.activeCycle;
       const qs = new URLSearchParams({ action: 'dashboard', token: pin });
       if (selected) qs.set('cycle', selected);
 
       try {
-        // Gunakan JSONP untuk GET agar bebas error CORS redirect script.google.com -> script.googleusercontent.com
+        // Use JSONP for GET to avoid CORS redirect issues (script.google.com -> script.googleusercontent.com)
         const res = await jsonpRequest(`${apiUrl}?${qs.toString()}`, 15000);
         if (!res || res.ok === false) {
-          throw new Error((res && res.error) || 'PIN tidak valid atau respons kosong.');
+          throw new Error((res && res.error) || 'Invalid PIN or empty response.');
         }
         state.data = normalizeData(res.data || res);
         state.activeCycle = state.data.activeCycle;
@@ -836,9 +1120,9 @@
         renderAll();
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          setError('Koneksi timeout (>15 detik). Coba tekan Coba Lagi.');
+          setError('Connection timed out (>15 seconds). Please tap Retry.');
         } else {
-          setError((err && err.message) || 'Gagal menghubungi Google Apps Script.');
+          setError((err && err.message) || 'Unable to reach Google Apps Script.');
         }
       }
     }
@@ -847,29 +1131,33 @@
       const d = state.data;
       if (!d) return;
 
-      $('updatedAt').textContent = `Diperbarui ${d.updatedAt || 'baru saja'}`;
-      $('cycleLabel').textContent = d.siklusLabel ? d.siklusLabel.split('|')[0].trim() : `Siklus ${cleanCycleLabel(d.activeCycle)}`;
+      $('updatedAt').textContent = `Updated ${d.updatedAt || 'just now'}`;
+      const rawCycleTitle = d.siklusLabel ? d.siklusLabel.split('|')[0].trim() : '';
+      $('cycleLabel').textContent = rawCycleTitle
+        ? rawCycleTitle.replace(/^Siklus\s+/i, 'Cycle ')
+        : `Cycle ${cleanCycleLabel(d.activeCycle)}`;
 
       const sel = $('cycleSelect');
       sel.innerHTML = (d.availableCycles || []).map(c =>
         `<option value="${escapeHtml(c)}" ${c === d.activeCycle ? 'selected' : ''}>${escapeHtml(cleanCycleLabel(c))}</option>`
-      ).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>Semua</option>`;
+      ).join('') + `<option value="ALL" ${d.activeCycle === 'ALL' ? 'selected' : ''}>All Cycles</option>`;
 
       $('heroSisaCash').textContent = formatRp(d.kpi.sisaCash);
       $('kpiSaldoAwal').textContent = formatRp(d.kpi.saldoAwal);
       $('kpiTotalSpent').textContent = formatRp(d.kpi.totalSpent);
       $('kpiBurnRate').textContent = formatRp(d.metrics.burnRateTotal);
       $('kpiEstDaily').textContent = formatRp(d.metrics.estDailyFromCash);
+
       const metaParts = [
         `${d.kpi.txCount} tx`,
-        `Hari ke-${d.metrics.daysElapsed} (sisa ±${d.metrics.daysLeft} hari)`,
-        `Progres ${d.metrics.cycleProgressPct}%`
+        `Day ${d.metrics.daysElapsed} (${d.metrics.daysLeft} days left)`,
+        `${d.metrics.cycleProgressPct}% elapsed`
       ];
-      if (d.metrics.burnRateDaily > 0) metaParts.push(`Burn harian ${formatRp(d.metrics.burnRateDaily)}`);
-      if (d.metrics.activeDaysWithTx > 0) metaParts.push(`${d.metrics.activeDaysWithTx} hari aktif tx`);
+      if (d.metrics.burnRateDaily > 0) metaParts.push(`Daily burn ${formatRp(d.metrics.burnRateDaily)}`);
+      if (d.metrics.activeDaysWithTx > 0) metaParts.push(`${d.metrics.activeDaysWithTx} active days`);
       $('kpiMeta').textContent = metaParts.join(' • ');
 
-      // Agregasi per Bank
+      // Spending by Bank
       const bankKeys = ['bca', 'jago', 'sinarmas', 'bri', 'cash'];
       const bankStats = {};
       bankKeys.forEach(k => bankStats[k] = { total: 0, count: 0 });
@@ -900,7 +1188,7 @@
           </div>`;
       }).join('');
 
-      // Agregasi Transaksi Rutin / Merchant
+      // Recurring & Merchants
       const merchantKeys = ['tokopedia', 'shopee', 'blibli', 'gojek'];
       const mStats = { tokopedia: 0, shopee: 0, blibli: 0, gojek: 0 };
       d.transactions.forEach(tx => {
@@ -914,14 +1202,14 @@
           <div class="m-val">${mStats[k] > 0 ? formatRpCompact(mStats[k]) : 'Rp0'}</div>
         </div>`).join('');
 
-      // Pilihan kategori modal tambah
+      // Category options for Add Expense modal
       $('fKategori').innerHTML = d.categories.map(c =>
         `<option value="${escapeHtml(c.kategori)}">${escapeHtml(c.kategori)}</option>`
       ).join('');
 
       renderFilterPills();
       renderTransactions();
-      renderHunian();
+      renderSaving();
       switchTab(state.activeTab);
     }
 
@@ -929,12 +1217,12 @@
       state.txFilter = tag;
       renderFilterPills();
       renderTransactions();
-      switchTab('transaksi');
+      switchTab('transactions');
     }
 
     function renderFilterPills() {
       const filters = [
-        { k: 'ALL', l: 'Semua' },
+        { k: 'ALL', l: 'All' },
         { k: 'bca', l: 'BCA' },
         { k: 'jago', l: 'Jago' },
         { k: 'sinarmas', l: 'Sinarmas' },
@@ -958,11 +1246,11 @@
         const mk = detectMerchant(t);
         if (state.txFilter !== 'ALL' && bk !== state.txFilter && mk !== state.txFilter) return false;
         if (!q) return true;
-        return [t.deskripsi, t.kategori, t.metode, t.catatan, t.tanggal]
+        return [t.deskripsi, t.kategori, t.metode, t.catatan, t.tanggal, BRANDS[bk].label, mk || '']
           .some(v => String(v || '').toLowerCase().includes(q));
       });
       const sum = filtered.reduce((acc, t) => acc + (Number(t.nominal) || 0), 0);
-      $('txSummary').textContent = `${filtered.length} transaksi • Total ${formatRp(sum)}`;
+      $('txSummary').textContent = `${filtered.length} ${filtered.length === 1 ? 'transaction' : 'transactions'} • Total ${formatRp(sum)}`;
       $('txList').innerHTML = filtered.length ? filtered.map(t => {
         const iconKey = detectMerchant(t) || detectBank(t);
         return `
@@ -970,49 +1258,117 @@
             ${brandIconHtml(iconKey, 'sm')}
             <div class="tx-body">
               <div class="tx-desc">${escapeHtml(t.deskripsi || '-')}</div>
-              <div class="tx-meta">${escapeHtml(t.tanggal)} • ${escapeHtml(BRANDS[detectBank(t)].label)} • ${escapeHtml(t.kategori)}</div>
+              <div class="tx-meta">${escapeHtml(formatShortDate(t.tanggal))} • ${escapeHtml(BRANDS[detectBank(t)].label)} • ${escapeHtml(t.kategori)}</div>
               ${t.catatan ? `<div class="tx-meta">${escapeHtml(t.catatan)}</div>` : ''}
             </div>
             <div class="tx-amt">${formatRp(t.nominal)}</div>
           </div>`;
-      }).join('') : '<div class="empty">Tidak ada transaksi cocok.</div>';
+      }).join('') : '<div class="empty">No matching transactions found.</div>';
     }
 
-    function renderHunian() {
+    function getLegacyHunianSaved() {
+      const d = state.data;
+      const sf = d && d.sinkingFund;
+      if (Array.isArray(sf) && sf.length) {
+        const maxAkum = sf.reduce((max, r) => Math.max(max, Number(r.akumulasi) || 0), 0);
+        const sumNom = sf.reduce((sum, r) => sum + (Number(r.nominal) || 0), 0);
+        return maxAkum > 0 ? maxAkum : sumNom;
+      }
+      return 0;
+    }
+
+    function importLegacyHunianGoal() {
+      const currentSaved = getLegacyHunianSaved();
+      openGoalModal({
+        id: '',
+        name: 'House / Property',
+        target: 37000000,
+        saved: currentSaved,
+        targetDate: '',
+        notes: 'Imported from Cadangan Hunian target (Rp37.000.000).'
+      });
+    }
+
+    function renderSaving() {
       const d = state.data;
       if (!d) return;
 
-      // Sinking Fund (mendukung array 6 siklus)
-      const sf = d.sinkingFund;
-      if (Array.isArray(sf) && sf.length) {
-        const target = sf.reduce((a, r) => a + (Number(r.target) || 0), 0) || 37000000;
-        const terkumpul = sf.reduce((a, r) => a + (Number(r.nominal) || 0), 0);
-        const pct = Math.min(100, Math.round((terkumpul / Math.max(1, target)) * 100));
-        $('sfPct').textContent = `${pct}%`;
-        $('sinkingFundBox').innerHTML = `
-          <div class="hero-value" style="font-size:24px;margin:0 0 4px;">${formatRp(terkumpul)}</div>
-          <div class="muted">dari target ${formatRp(target)}</div>
-          <div class="bar-bg" style="height:9px;margin:10px 0 12px;">
-            <div class="bar-fill progress-gold" style="width:${pct}%"></div>
-          </div>
-          ${sf.map(r => `
-            <div class="sf-row">
-              <div>
-                <div style="font-weight:600;">${escapeHtml(r.bulan)}</div>
-                <div class="muted">Jatuh tempo ${escapeHtml(r.jatuhTempo)} • ${escapeHtml(r.status)}</div>
+      const goals = state.savingGoals || [];
+      const totalTarget = goals.reduce((sum, g) => sum + (Number(g.target) || 0), 0);
+      const totalSaved = goals.reduce((sum, g) => sum + (Number(g.saved) || 0), 0);
+      const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+      $('goalsPct').textContent = `${overallPct}%`;
+      $('goalsSummaryBox').innerHTML = `
+        <div class="hero-label">Total Saved</div>
+        <div class="hero-value" style="font-size:26px;margin:2px 0 4px;">${formatRp(totalSaved)}</div>
+        <div class="muted">of ${formatRp(totalTarget)} total target • ${goals.length} ${goals.length === 1 ? 'goal' : 'goals'}</div>
+        <div class="bar-bg" style="height:9px;margin-top:10px;">
+          <div class="bar-fill progress-gold" style="width:${overallPct}%"></div>
+        </div>`;
+
+      $('goalsSyncStatus').textContent = state.goalsRemote
+        ? 'Synced with Google Sheet (Savings Goals tab)'
+        : 'Saved locally on this device (add Code.gs snippet to sync with Sheet)';
+
+      if (goals.length === 0) {
+        const legacySaved = getLegacyHunianSaved();
+        $('goalsListBox').innerHTML = `
+          <div class="card">
+            <div class="empty" style="padding:10px 4px;">
+              <div style="font-weight:700;color:var(--text);margin-bottom:4px;">No saving goals yet</div>
+              <div class="muted">Create your first goal to track your house, car, or emergency fund.</div>
+            </div>
+            <div class="import-banner">
+              <div class="import-banner-title">Import existing Cadangan Hunian target</div>
+              <div class="muted">
+                Prefill an editable goal with target <strong>Rp37.000.000</strong>${legacySaved > 0 ? ` and current saved <strong>${formatRp(legacySaved)}</strong>` : ''}.
               </div>
-              <div style="text-align:right;font-weight:700;">${formatRp(r.nominal)}<div class="muted">target ${formatRpCompact(r.target)}</div></div>
-            </div>`).join('')}`;
+              <button type="button" class="btn btn-outline" style="margin-top:10px;padding:9px 12px;font-size:13px;" onclick="importLegacyHunianGoal()">
+                Import House / Property (Rp37.000.000)
+              </button>
+            </div>
+          </div>`;
       } else {
-        $('sfPct').textContent = 'Target';
-        $('sinkingFundBox').innerHTML = '<div class="muted">Target Cadangan Hunian: Rp37.000.000 (tab Monthly Budget B33:H38).</div>';
+        $('goalsListBox').innerHTML = `<div class="card">${goals.map(g => {
+          const vis = getGoalVisual(g.name);
+          const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+          const remaining = Math.max(0, g.target - g.saved);
+          const subParts = [];
+          if (g.targetDate) subParts.push(`Target date: ${formatShortDate(g.targetDate)}`);
+          subParts.push(remaining > 0 ? `${formatRp(remaining)} left` : 'Goal reached!');
+          return `
+            <div class="goal-card">
+              <div class="goal-head">
+                <span class="goal-icon" style="background:${vis.bg}">${vis.icon}</span>
+                <div class="goal-title-wrap">
+                  <div class="goal-name">${escapeHtml(g.name)}</div>
+                  <div class="goal-sub">${escapeHtml(subParts.join(' • '))}</div>
+                </div>
+                <span class="small-pill">${pct}%</span>
+              </div>
+              <div class="goal-amounts">
+                <span class="goal-saved">${formatRp(g.saved)}</span>
+                <span class="muted">of ${formatRp(g.target)}</span>
+              </div>
+              <div class="bar-bg" style="height:8px;margin-top:6px;">
+                <div class="bar-fill" style="width:${g.saved > 0 ? Math.max(4, pct) : 0}%;background:${vis.color};"></div>
+              </div>
+              ${g.notes ? `<div class="goal-notes">${escapeHtml(g.notes)}</div>` : ''}
+              <div class="goal-actions">
+                <button type="button" class="btn-sm primary" onclick="openTopUpModal('${escapeHtml(g.id)}')">+ Top Up</button>
+                <button type="button" class="btn-sm" onclick="editGoalById('${escapeHtml(g.id)}')">Edit</button>
+                <button type="button" class="btn-sm danger" onclick="deleteGoalById('${escapeHtml(g.id)}')">Delete</button>
+              </div>
+            </div>`;
+        }).join('')}</div>`;
       }
 
-      // Cicilan Aktif Bank Jago
+      // Active Loans (Bank Jago)
       const debt = d.debt;
       const loans = (debt && (debt.jagoLoans || debt.activeLoans || debt.loans)) || [];
       const totalBal = debt && debt.totalJagoBalance != null
-        ? debt.totalJagoBalance
+        ? Number(debt.totalJagoBalance)
         : loans.reduce((a, l) => a + (Number(l.balance ?? l.sisa) || 0), 0);
       $('debtTotalBadge').textContent = formatRp(totalBal);
 
@@ -1020,20 +1376,95 @@
         <div class="tx-item">
           ${brandIconHtml('jago', 'sm')}
           <div class="tx-body">
-            <div class="tx-desc">${escapeHtml(l.id || l.nama || 'Pinjaman Jago')}</div>
-            <div class="tx-meta">Cicilan ${formatRp(l.installment || 0)}/bln • Sisa ${escapeHtml(l.paymentsLeft ?? '-')}x • JT ${escapeHtml(l.dueDate || '-')}</div>
+            <div class="tx-desc">${escapeHtml(l.id || l.nama || 'Bank Jago Loan')}</div>
+            <div class="tx-meta">Monthly installment ${formatRp(l.installment || 0)} • ${escapeHtml(l.paymentsLeft ?? '-')} payments left • Due ${escapeHtml(formatShortDate(l.dueDate) || '-')}</div>
           </div>
           <div class="tx-amt">${formatRp(l.balance ?? l.sisa ?? 0)}</div>
-        </div>`).join('') : '<div class="muted">Tidak ada data cicilan aktif.</div>';
+        </div>`).join('') : '<div class="muted">No active loans found.</div>';
+    }
+
+    function openGoalModal(prefill) {
+      const isEdit = prefill && prefill.id;
+      $('goalModalTitle').textContent = isEdit ? 'Edit Saving Goal' : 'Add Saving Goal';
+      $('btnSubmitGoal').textContent = isEdit ? 'Update Goal' : 'Save Goal';
+      $('gId').value = (prefill && prefill.id) || '';
+      $('gName').value = (prefill && prefill.name) || '';
+      $('gTarget').value = prefill && prefill.target ? prefill.target : '';
+      $('gSaved').value = prefill && prefill.saved !== undefined ? prefill.saved : '0';
+      $('gTargetDate').value = (prefill && prefill.targetDate) || '';
+      $('gNotes').value = (prefill && prefill.notes) || '';
+      $('goalModal').classList.add('open');
+    }
+
+    function editGoalById(id) {
+      const goal = state.savingGoals.find(g => g.id === id);
+      if (!goal) return;
+      openGoalModal(goal);
+    }
+
+    function openTopUpModal(id) {
+      const goal = state.savingGoals.find(g => g.id === id);
+      if (!goal) return;
+      $('tGoalId').value = goal.id;
+      $('tAmount').value = '';
+      $('topUpMeta').textContent = `${goal.name}: currently ${formatRp(goal.saved)} of ${formatRp(goal.target)}`;
+      $('topUpModal').classList.add('open');
+    }
+
+    function setTopUpAmount(amount) {
+      $('tAmount').value = amount;
+    }
+
+    async function sendGoalAction(action, goalPayload) {
+      const apiUrl = getApiUrl();
+      const pin = getPin();
+      if (!apiUrl || !pin) {
+        return { ok: false, localOnly: true };
+      }
+      try {
+        const res = await fetchWithTimeout(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: pin, ...goalPayload })
+        }, 15000);
+        if (res && res.ok !== false) {
+          const data = res.data || res;
+          if (data && Array.isArray(data.savingGoals)) {
+            state.savingGoals = normalizeGoals(data.savingGoals);
+            state.goalsRemote = true;
+            saveLocalGoals(state.savingGoals);
+          }
+          return { ok: true, localOnly: false };
+        }
+        return { ok: false, localOnly: true, error: (res && res.error) || '' };
+      } catch (err) {
+        return { ok: false, localOnly: true, error: (err && err.message) || '' };
+      }
+    }
+
+    async function deleteGoalById(id) {
+      const goal = state.savingGoals.find(g => g.id === id);
+      if (!goal) return;
+      if (!confirm(`Delete saving goal "${goal.name}"?`)) return;
+
+      state.savingGoals = state.savingGoals.filter(g => g.id !== id);
+      saveLocalGoals(state.savingGoals);
+      renderSaving();
+
+      const result = await sendGoalAction('deleteSavingGoal', { id });
+      if (result.ok) {
+        showToast('Goal deleted from Google Sheet.');
+      } else {
+        showToast('Goal deleted locally.');
+      }
     }
 
     function switchTab(tab) {
       state.activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       if (!state.data) return;
-      $('tab-ringkasan').classList.toggle('hide', tab !== 'ringkasan');
-      $('tab-transaksi').classList.toggle('hide', tab !== 'transaksi');
-      $('tab-hunian').classList.toggle('hide', tab !== 'hunian');
+      $('tab-overview').classList.toggle('hide', tab !== 'overview');
+      $('tab-transactions').classList.toggle('hide', tab !== 'transactions');
+      $('tab-saving').classList.toggle('hide', tab !== 'saving');
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1042,12 +1473,15 @@
     $('closeAuth').addEventListener('click', () => $('authModal').classList.remove('open'));
     $('cycleSelect').addEventListener('change', (e) => loadDashboard(e.target.value));
     $('txSearch').addEventListener('input', renderTransactions);
+    $('btnAddGoal').addEventListener('click', () => openGoalModal(null));
+    $('closeGoal').addEventListener('click', () => $('goalModal').classList.remove('open'));
+    $('closeTopUp').addEventListener('click', () => $('topUpModal').classList.remove('open'));
 
     $('btnSaveAuth').addEventListener('click', () => {
       const url = $('inputApiUrl').value.trim().replace(/\?.*$/, '');
       const pin = $('inputPin').value.trim();
-      if (!url || !url.startsWith('https://')) { showToast('URL /exec belum valid'); return; }
-      if (!pin) { showToast('PIN wajib diisi'); return; }
+      if (!url || !url.startsWith('https://')) { showToast('Please enter a valid /exec URL'); return; }
+      if (!pin) { showToast('PIN is required'); return; }
       localStorage.setItem(STORAGE_URL_KEY, url);
       localStorage.setItem(STORAGE_PIN_KEY, pin);
       $('authModal').classList.remove('open');
@@ -1067,7 +1501,7 @@
       e.preventDefault();
       const btn = $('btnSubmitAdd');
       btn.disabled = true;
-      btn.textContent = 'Menyimpan...';
+      btn.textContent = 'Saving...';
       const payload = {
         action: 'addExpense',
         token: getPin(),
@@ -1083,9 +1517,9 @@
           method: 'POST',
           body: JSON.stringify(payload)
         }, 15000);
-        if (!res || res.ok === false) throw new Error((res && res.error) || 'Gagal menyimpan.');
+        if (!res || res.ok === false) throw new Error((res && res.error) || 'Failed to save expense.');
         $('addModal').classList.remove('open');
-        showToast('Tersimpan ke Google Sheet!');
+        showToast('Saved to Google Sheet!');
         const data = res.data || res;
         if (data && (data.kpi || data.categories)) {
           state.data = normalizeData(data);
@@ -1097,19 +1531,86 @@
       } catch (err) {
         const rawMsg = String((err && err.message) || '');
         if (err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg)) {
-          // Response POST sering terhalang CORS setelah Apps Script selesai menulis; reload via JSONP
+          // POST response may be blocked by CORS after Apps Script writes; reload via JSONP
           $('addModal').classList.remove('open');
-          showToast('Terkirim — memuat ulang data...');
+          showToast('Submitted — refreshing data...');
           setTimeout(() => {
             loadDashboard();
           }, 1500);
         } else {
-          showToast(rawMsg || 'Gagal menyimpan');
+          showToast(rawMsg || 'Failed to save');
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Simpan ke Google Sheet';
+        btn.textContent = 'Save to Google Sheet';
       }
+    });
+
+    $('goalForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnSubmitGoal');
+      btn.disabled = true;
+      const existingId = $('gId').value.trim();
+      const isEdit = Boolean(existingId);
+      btn.textContent = 'Saving...';
+
+      const goal = {
+        id: existingId || ('goal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: $('gName').value.trim(),
+        target: Math.max(0, Number($('gTarget').value) || 0),
+        saved: Math.max(0, Number($('gSaved').value) || 0),
+        targetDate: $('gTargetDate').value || '',
+        notes: $('gNotes').value.trim()
+      };
+
+      if (isEdit) {
+        state.savingGoals = state.savingGoals.map(g => g.id === goal.id ? goal : g);
+      } else {
+        state.savingGoals = [...state.savingGoals, goal];
+      }
+      saveLocalGoals(state.savingGoals);
+      $('goalModal').classList.remove('open');
+      renderSaving();
+
+      const result = await sendGoalAction(isEdit ? 'updateSavingGoal' : 'addSavingGoal', goal);
+      renderSaving();
+      if (result.ok) {
+        showToast(isEdit ? 'Goal updated in Google Sheet!' : 'Goal saved to Google Sheet!');
+      } else {
+        showToast(isEdit ? 'Goal updated locally.' : 'Goal saved locally.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Save Goal';
+    });
+
+    $('topUpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btnSubmitTopUp');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const id = $('tGoalId').value;
+      const addAmt = Math.max(0, Number($('tAmount').value) || 0);
+      const goal = state.savingGoals.find(g => g.id === id);
+      if (goal && addAmt > 0) {
+        const updated = { ...goal, saved: (Number(goal.saved) || 0) + addAmt };
+        state.savingGoals = state.savingGoals.map(g => g.id === id ? updated : g);
+        saveLocalGoals(state.savingGoals);
+        $('topUpModal').classList.remove('open');
+        renderSaving();
+
+        const result = await sendGoalAction('updateSavingGoal', updated);
+        renderSaving();
+        if (result.ok) {
+          showToast(`Added ${formatRp(addAmt)} & synced!`);
+        } else {
+          showToast(`Added ${formatRp(addAmt)} locally.`);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Add to Saved Amount';
     });
 
     if ('serviceWorker' in navigator) {
