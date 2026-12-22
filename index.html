@@ -278,8 +278,8 @@
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       gap: 12px;
-      padding: 2px 18px 8px;
-      margin: 0 -18px;
+      padding: 2px 0 8px;
+      margin: 0;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -289,8 +289,8 @@
     }
 
     .bcard {
-      flex: 0 0 88%;
-      min-width: 88%;
+      flex: 0 0 100%;
+      min-width: 100%;
       scroll-snap-align: start;
       border-radius: 24px;
       padding: 18px 18px 16px;
@@ -462,51 +462,57 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .bcard-add {
-      flex: 0 0 58%;
-      min-width: 58%;
-      scroll-snap-align: start;
-      border-radius: 24px;
-      border: 1.5px dashed rgba(255, 255, 255, 0.18);
-      background: rgba(21, 24, 23, 0.72);
-      color: var(--text);
-      padding: 18px 16px;
-      min-height: 176px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-
-    .bcard-add:active {
-      transform: scale(0.98);
-      border-color: var(--lime);
-    }
-
-    .bcard-add-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--lime-soft);
-      color: var(--lime);
+    .bcard-top-actions {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .bcard-add-title {
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .bcard-add-sub {
+    .bcard-topup-btn {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(180, 243, 76, 0.42);
+      background: rgba(180, 243, 76, 0.16);
+      color: var(--lime);
+      font-family: inherit;
       font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.35;
+      font-weight: 800;
+      letter-spacing: -0.1px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .bcard-topup-btn:active {
+      transform: scale(0.95);
+    }
+
+    .bcard-extra .bcard-topup-btn {
+      border-color: rgba(11, 13, 12, 0.22);
+      background: rgba(11, 13, 12, 0.12);
+      color: #0b0d0c;
+    }
+
+    .bcard-extra.dark-ink-off .bcard-topup-btn {
+      border-color: rgba(180, 243, 76, 0.42);
+      background: rgba(180, 243, 76, 0.16);
+      color: var(--lime);
+    }
+
+    .bcard-manual-note {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(180, 243, 76, 0.9);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bcard-dots {
@@ -515,6 +521,10 @@
       align-items: center;
       gap: 5px;
       margin: 4px 0 12px;
+    }
+
+    .bcard-dots:empty {
+      display: none;
     }
 
     .bcard-dot {
@@ -547,6 +557,120 @@
     .bcard-extra.dark-ink-off .bcard-edit-btn {
       background: rgba(255, 255, 255, 0.14);
       color: var(--text);
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-toggle-btn {
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-toggle-btn.active-add {
+      background: rgba(180, 243, 76, 0.16);
+      border-color: rgba(180, 243, 76, 0.55);
+      color: var(--lime);
+    }
+
+    .mode-toggle-btn.active-sub {
+      background: rgba(251, 113, 133, 0.15);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: var(--danger);
+    }
+
+    .topup-history {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topup-history-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .topup-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 6px;
+    }
+
+    .topup-history-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .topup-history-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .topup-history-note {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topup-history-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .topup-history-amt {
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .topup-history-amt.pos { color: var(--lime); }
+    .topup-history-amt.neg { color: var(--danger); }
+
+    .topup-del-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .topup-del-btn:hover {
+      color: var(--danger);
+      border-color: rgba(251, 113, 133, 0.45);
     }
 
     .swatch-row {
@@ -1092,9 +1216,12 @@
     }
 
     .brand-circle {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
+      width: 56px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 4px 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1102,7 +1229,20 @@
       color: #0b0d0c;
       font-weight: 800;
       font-size: 11px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    .dark-list .brand-circle {
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     .tx-info {
@@ -2201,6 +2341,43 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="balanceTopUpModal" role="dialog" aria-modal="true" aria-labelledby="balanceTopUpTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="balanceTopUpTitle">Top Up Balance Card</h3>
+        <button class="close-btn" id="closeBalanceTopUp" type="button">×</button>
+      </div>
+      <p class="muted" id="balanceTopUpMeta" style="margin-top:0;margin-bottom:12px;"></p>
+      <form id="balanceTopUpForm">
+        <div class="field">
+          <label for="btCardId">Balance Card</label>
+          <select class="field-select" id="btCardId"></select>
+        </div>
+        <div class="mode-toggle" role="group" aria-label="Adjustment mode">
+          <button type="button" class="mode-toggle-btn active-add" id="btModeAdd" onclick="setBalanceTopUpMode('add')">+ Add (Top Up)</button>
+          <button type="button" class="mode-toggle-btn" id="btModeSub" onclick="setBalanceTopUpMode('sub')">− Subtract</button>
+        </div>
+        <div class="field">
+          <label for="btAmount">Amount (Rp)</label>
+          <input id="btAmount" type="number" inputmode="numeric" min="1" placeholder="500000" required />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(100000)">+100k</button>
+            <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(500000)">+500k</button>
+            <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(1000000)">+1M</button>
+            <button type="button" class="chip-btn" onclick="setBalanceTopUpAmount(5000000)">+5M</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="btNote">Note (optional)</label>
+          <input id="btNote" type="text" placeholder="e.g. Salary top-up, Refund, Cash deposit" />
+        </div>
+        <button class="btn" id="btnSubmitBalanceTopUp" type="submit">Add to Card Balance</button>
+      </form>
+      <div id="balanceTopUpHistory"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2210,6 +2387,7 @@
     const STORAGE_GOALS_KEY = 'ff_saving_goals_v1';
     const STORAGE_PRIVACY_KEY = 'ff_hide_balances';
     const STORAGE_BALANCES_KEY = 'ff_balance_cards_v1';
+    const STORAGE_MAIN_TOPUPS_KEY = 'ff_main_topups_v1';
 
     const BALANCE_THEMES = {
       obsidian: {
@@ -2271,6 +2449,7 @@
         code: 'JAGO',
         color: '#b4f34c',
         gradient: 'linear-gradient(135deg, #b4f34c 0%, #c9f774 100%)',
+        logo: 'assets/logos/jago.svg',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#0b0d0c" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, system-ui">jago</text>'
       },
       tokopedia: {
@@ -2280,6 +2459,7 @@
         code: 'TOKO',
         color: '#4ade80',
         gradient: 'linear-gradient(135deg, #86efac 0%, #4ade80 100%)',
+        logo: 'assets/logos/tokopedia.svg',
         svg: '<path d="M10 11h14v11a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V11z" fill="none" stroke="#0b0d0c" stroke-width="2"/><circle cx="14.5" cy="17" r="1.8" fill="#0b0d0c"/><circle cx="19.5" cy="17" r="1.8" fill="#0b0d0c"/><path d="M14 11a3 3 0 0 1 6 0" fill="none" stroke="#0b0d0c" stroke-width="1.8"/>'
       },
       bca: {
@@ -2289,6 +2469,7 @@
         code: 'BCA',
         color: '#b2b8ff',
         gradient: 'linear-gradient(135deg, #b2b8ff 0%, #96a2ff 100%)',
+        logo: 'assets/logos/bca.svg',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#0b0d0c" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans, system-ui">BCA</text>'
       },
       gojek: {
@@ -2298,6 +2479,7 @@
         code: 'GOJK',
         color: '#2dd4bf',
         gradient: 'linear-gradient(135deg, #5eead4 0%, #2dd4bf 100%)',
+        logo: 'assets/logos/gojek.svg',
         svg: '<circle cx="17" cy="17" r="6.8" fill="none" stroke="#0b0d0c" stroke-width="2.5"/><circle cx="17" cy="17" r="2.2" fill="#0b0d0c"/>'
       },
       shopee: {
@@ -2307,6 +2489,7 @@
         code: 'SHPE',
         color: '#fb923c',
         gradient: 'linear-gradient(135deg, #fdba74 0%, #fb923c 100%)',
+        logo: 'assets/logos/shopee.svg',
         svg: '<path d="M10 11h14l-1.2 13H11.2L10 11z" fill="none" stroke="#0b0d0c" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 11a3.5 3.5 0 0 1 7 0" fill="none" stroke="#0b0d0c" stroke-width="1.8"/><text x="17" y="21" text-anchor="middle" fill="#0b0d0c" font-size="9" font-weight="800" font-family="Plus Jakarta Sans, system-ui">S</text>'
       },
       blibli: {
@@ -2316,6 +2499,7 @@
         code: 'BLBL',
         color: '#7dd3fc',
         gradient: 'linear-gradient(135deg, #bae6fd 0%, #7dd3fc 100%)',
+        logo: 'assets/logos/blibli.svg',
         svg: '<text x="50%" y="58%" text-anchor="middle" fill="#0b0d0c" font-size="13" font-weight="800" font-family="Plus Jakarta Sans, system-ui">B</text>'
       },
       sinarmas: {
@@ -2325,6 +2509,7 @@
         code: 'SNRM',
         color: '#fda4af',
         gradient: 'linear-gradient(135deg, #fecdd3 0%, #fda4af 100%)',
+        logo: 'assets/logos/sinarmas.png',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#0b0d0c" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, system-ui">SM</text>'
       },
       bri: {
@@ -2334,6 +2519,7 @@
         code: 'BRI',
         color: '#cbd5e1',
         gradient: 'linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)',
+        logo: 'assets/logos/bri.svg',
         svg: '<text x="50%" y="56%" text-anchor="middle" fill="#0b0d0c" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, system-ui">BRI</text>'
       },
       other: {
@@ -2383,8 +2569,11 @@
 
     function brandCircleHtml(key) {
       const b = BRANDS[key] || BRANDS.other;
-      return `<span class="brand-circle" style="background:${b.gradient}">
-        <svg viewBox="0 0 34 34" width="100%" height="100%">${b.svg}</svg>
+      if (b.logo) {
+        return `<span class="brand-circle" title="${escapeHtml(b.label)}"><img src="${b.logo}" alt="${escapeHtml(b.label)}" loading="lazy" /></span>`;
+      }
+      return `<span class="brand-circle" style="background:${b.gradient};" title="${escapeHtml(b.label)}">
+        <svg viewBox="0 0 34 34" width="26" height="26">${b.svg}</svg>
       </span>`;
     }
 
@@ -2431,6 +2620,8 @@
       savingGoals: [],
       goalsRemote: false,
       balanceCards: [],
+      mainTopUps: [],
+      balanceTopUpMode: 'add',
       selectedBalanceTheme: 'lavender',
       hideBalances: localStorage.getItem(STORAGE_PRIVACY_KEY) === '1'
     };
@@ -2823,6 +3014,139 @@
       }
     }
 
+    function normalizeMainTopUps(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(item => item && typeof item === 'object' && Number.isFinite(Number(item.amount)) && Number(item.amount) !== 0)
+        .map((item, idx) => ({
+          id: String(item.id || ('mtu_' + Date.now() + '_' + idx)),
+          amount: Number(item.amount) || 0,
+          note: String(item.note || '').trim(),
+          date: String(item.date || '').trim(),
+          cycle: String(item.cycle || '').trim()
+        }));
+    }
+
+    function loadLocalMainTopUps() {
+      try {
+        const raw = localStorage.getItem(STORAGE_MAIN_TOPUPS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? normalizeMainTopUps(parsed) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalMainTopUps(list) {
+      try {
+        localStorage.setItem(STORAGE_MAIN_TOPUPS_KEY, JSON.stringify(list));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+
+    function getCycleMainTopUps(cycle) {
+      const all = state.mainTopUps || [];
+      if (!cycle || cycle === 'ALL') return all;
+      const target = String(cycle).trim();
+      return all.filter(item => !item.cycle || item.cycle === target);
+    }
+
+    function getCycleMainTopUpSum(cycle) {
+      return getCycleMainTopUps(cycle).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function getEffectiveMainBalance(d) {
+      if (!d) return 0;
+      return (Number(d.kpi.sisaCash) || 0) + getCycleMainTopUpSum(d.activeCycle);
+    }
+
+    function setBalanceTopUpMode(mode) {
+      state.balanceTopUpMode = mode === 'sub' ? 'sub' : 'add';
+      const isAdd = state.balanceTopUpMode === 'add';
+      $('btModeAdd').classList.toggle('active-add', isAdd);
+      $('btModeSub').classList.toggle('active-sub', !isAdd);
+      $('btnSubmitBalanceTopUp').textContent = isAdd ? 'Add to Card Balance' : 'Subtract from Card Balance';
+    }
+
+    function setBalanceTopUpAmount(val) {
+      $('btAmount').value = val;
+    }
+
+    function refreshBalanceTopUpMeta() {
+      const cardId = $('btCardId').value || 'MAIN';
+      const d = state.data;
+      const historyEl = $('balanceTopUpHistory');
+
+      if (cardId === 'MAIN') {
+        const sheetBal = d ? (Number(d.kpi.sisaCash) || 0) : 0;
+        const cycle = d ? d.activeCycle : '';
+        const entries = getCycleMainTopUps(cycle).slice().reverse();
+        const manualSum = entries.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
+        const effBal = sheetBal + manualSum;
+        const cycleLabel = cycle ? (cycle === 'ALL' ? 'All Cycles' : cleanCycleLabel(cycle)) : 'Current';
+
+        $('balanceTopUpMeta').textContent = `Main Balance: ${formatRp(effBal)} (Sheet ${formatRp(sheetBal)}${manualSum !== 0 ? ` ${manualSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(manualSum))}` : ''}) • Stored on this device.`;
+
+        if (entries.length > 0) {
+          const rowsHtml = entries.map(item => {
+            const isPos = item.amount >= 0;
+            const amtStr = state.hideBalances
+              ? (isPos ? '+Rp••••••' : '−Rp••••••')
+              : `${isPos ? '+' : '−'}${formatRpPlain(Math.abs(item.amount))}`;
+            const dateLbl = item.date ? formatShortDate(item.date) : cycleLabel;
+            return `
+              <div class="topup-history-row">
+                <div class="topup-history-meta">
+                  <div class="topup-history-note">${escapeHtml(item.note || (isPos ? 'Manual top-up' : 'Balance adjustment'))}</div>
+                  <div class="topup-history-date">${escapeHtml(dateLbl)}${item.cycle ? ` • ${escapeHtml(cleanCycleLabel(item.cycle))}` : ''}</div>
+                </div>
+                <span class="topup-history-amt ${isPos ? 'pos' : 'neg'}">${amtStr}</span>
+                <button type="button" class="topup-del-btn" aria-label="Remove adjustment" title="Undo / delete" onclick="deleteMainTopUp('${escapeHtml(item.id)}')">×</button>
+              </div>`;
+          }).join('');
+          historyEl.innerHTML = `<div class="topup-history"><div class="topup-history-title">Manual Adjustments (${escapeHtml(cycleLabel)})</div>${rowsHtml}</div>`;
+        } else {
+          historyEl.innerHTML = `<div class="topup-history"><div class="topup-history-title">Manual Adjustments (${escapeHtml(cycleLabel)})</div><div class="muted" style="font-size:12px;">No manual top-ups yet for this cycle. Your Sheet balance stays untouched.</div></div>`;
+        }
+      } else {
+        const card = (state.balanceCards || []).find(c => c.id === cardId);
+        if (card) {
+          $('balanceTopUpMeta').textContent = `${card.name} current balance: ${formatRp(card.amount)} • Updates card directly on this device.`;
+        } else {
+          $('balanceTopUpMeta').textContent = 'Select a balance card to adjust.';
+        }
+        historyEl.innerHTML = '';
+      }
+    }
+
+    function openBalanceTopUpModal(cardId) {
+      const sel = $('btCardId');
+      const mainOpt = `<option value="MAIN">Main Balance (Sheet + Manual)</option>`;
+      const extraOpts = (state.balanceCards || []).map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.type)})</option>`
+      ).join('');
+      sel.innerHTML = mainOpt + extraOpts;
+      const targetId = (cardId && cardId !== 'MAIN' && (state.balanceCards || []).some(c => c.id === cardId))
+        ? cardId
+        : 'MAIN';
+      sel.value = targetId;
+      $('btAmount').value = '';
+      $('btNote').value = '';
+      setBalanceTopUpMode('add');
+      refreshBalanceTopUpMeta();
+      $('balanceTopUpModal').classList.add('open');
+    }
+
+    function deleteMainTopUp(id) {
+      state.mainTopUps = (state.mainTopUps || []).filter(item => item.id !== id);
+      saveLocalMainTopUps(state.mainTopUps);
+      refreshBalanceTopUpMeta();
+      renderBalanceCards();
+      renderAnalytics();
+      showToast('Manual adjustment removed.');
+    }
+
     function renderBalanceSwatches() {
       const row = $('balanceSwatchRow');
       if (!row) return;
@@ -2867,7 +3191,7 @@
       if (!carousel || !dots) return;
       const dotEls = dots.querySelectorAll('.bcard-dot');
       if (!dotEls.length) return;
-      const cards = carousel.querySelectorAll('.bcard, .bcard-add');
+      const cards = carousel.querySelectorAll('.bcard');
       if (!cards.length) return;
       const scrollLeft = carousel.scrollLeft;
       let activeIdx = 0;
@@ -2887,7 +3211,9 @@
       if (!d) return;
 
       const extraCards = state.balanceCards || [];
-      const mainBal = Number(d.kpi.sisaCash) || 0;
+      const sheetMainBal = Number(d.kpi.sisaCash) || 0;
+      const mainTopUpSum = getCycleMainTopUpSum(d.activeCycle);
+      const mainBal = sheetMainBal + mainTopUpSum;
       const extraSum = extraCards.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
       const totalCombined = mainBal + extraSum;
       const totalCardCount = 1 + extraCards.length;
@@ -2896,6 +3222,10 @@
       $('balanceHeaderLeft').innerHTML = extraCards.length > 0
         ? `<span class="obs-chip">Observation Mode</span><span class="combined-balance num">Total ${formatRp(totalCombined)} • ${totalCardCount} cards</span>`
         : `<span class="obs-chip">Observation Mode</span>`;
+
+      const manualBreakdownHtml = mainTopUpSum !== 0
+        ? `<div class="bcard-manual-note">Sheet ${formatRp(sheetMainBal)} ${mainTopUpSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(mainTopUpSum))}</div>`
+        : '';
 
       const mainCardHtml = `
         <div class="bcard bcard-main">
@@ -2909,11 +3239,15 @@
                 <span class="bcard-chip-dark"></span>
                 <span class="bcard-name">Main Balance</span>
               </div>
-              <span class="bcard-pill">Primary • Sheet</span>
+              <div class="bcard-top-actions">
+                <span class="bcard-pill">Primary</span>
+                <button type="button" class="bcard-topup-btn" onclick="openBalanceTopUpModal('MAIN')" aria-label="Top up Main Balance">+ Top Up</button>
+              </div>
             </div>
             <div class="bcard-mid">
               <div class="bcard-label">Remaining Balance</div>
               <div class="bcard-amount">${formatRpHeroHtml(mainBal)}</div>
+              ${manualBreakdownHtml}
             </div>
             <div class="bcard-bottom">
               <div>
@@ -2945,9 +3279,12 @@
                   <span class="vcard-chip" style="${theme.darkBg ? 'background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);' : ''}"></span>
                   <span class="bcard-name">${escapeHtml(c.name)}</span>
                 </div>
-                <button type="button" class="bcard-edit-btn" aria-label="Edit ${escapeHtml(c.name)}" onclick="event.stopPropagation();editBalanceCardById('${escapeHtml(c.id)}')">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                </button>
+                <div class="bcard-top-actions">
+                  <button type="button" class="bcard-topup-btn" onclick="event.stopPropagation();openBalanceTopUpModal('${escapeHtml(c.id)}')" aria-label="Top up ${escapeHtml(c.name)}">+ Top Up</button>
+                  <button type="button" class="bcard-edit-btn" aria-label="Edit ${escapeHtml(c.name)}" onclick="event.stopPropagation();editBalanceCardById('${escapeHtml(c.id)}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                </div>
               </div>
               <div class="bcard-mid">
                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
@@ -2970,22 +3307,17 @@
           </div>`;
       }).join('');
 
-      const addCardHtml = `
-        <button type="button" class="bcard-add" onclick="openBalanceModal(null)">
-          <span class="bcard-add-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          </span>
-          <div class="bcard-add-title">Add Balance Card</div>
-          <div class="bcard-add-sub">Add reserves, cash wallet,<br/>or another bank account</div>
-        </button>`;
+      $('balanceCarousel').innerHTML = mainCardHtml + extraCardsHtml;
 
-      $('balanceCarousel').innerHTML = mainCardHtml + extraCardsHtml + addCardHtml;
-
-      const dotCount = 1 + extraCards.length + 1;
-      $('balanceDots').innerHTML = Array.from({ length: dotCount }, (_, i) =>
-        `<span class="bcard-dot${i === 0 ? ' active' : ''}"></span>`
-      ).join('');
-      updateBalanceDots();
+      const dotCount = 1 + extraCards.length;
+      if (dotCount > 1) {
+        $('balanceDots').innerHTML = Array.from({ length: dotCount }, (_, i) =>
+          `<span class="bcard-dot${i === 0 ? ' active' : ''}"></span>`
+        ).join('');
+        updateBalanceDots();
+      } else {
+        $('balanceDots').innerHTML = '';
+      }
     }
 
     function renderAll() {
@@ -3355,9 +3687,14 @@
       lastSeriesCache = series;
       renderAnalyticsChartOnly();
 
-      // Summary pair tiles
-      $('analyticsRemaining').textContent = formatRp(d.kpi.sisaCash);
-      $('analyticsRemainingSub').textContent = `Est. ${formatRp(d.metrics.estDailyFromCash)} / day`;
+      // Summary pair tiles (Remaining includes manual Main Balance adjustments)
+      const mainTopUpSum = getCycleMainTopUpSum(d.activeCycle);
+      const effRemaining = getEffectiveMainBalance(d);
+      const effDailyFromCash = Math.floor(Math.max(0, effRemaining) / Math.max(1, d.metrics.daysLeft));
+      $('analyticsRemaining').textContent = formatRp(effRemaining);
+      $('analyticsRemainingSub').textContent = mainTopUpSum !== 0
+        ? `Est. ${formatRp(effDailyFromCash)} / day • incl. manual`
+        : `Est. ${formatRp(effDailyFromCash)} / day`;
       $('analyticsTotalSpent').textContent = formatRp(filteredTotal);
       const pctOfStart = d.kpi.saldoAwal > 0 ? Math.round((filteredTotal / d.kpi.saldoAwal) * 100) : 0;
       $('analyticsSpentSub').textContent = `${filtered.length} ${filtered.length === 1 ? 'tx' : 'txns'} • ${pctOfStart}% of start`;
@@ -3872,13 +4209,55 @@
       showToast('Balance card deleted.');
     });
 
+    // Top Up Balance Card bindings (supports both Main Balance & extra cards)
+    $('closeBalanceTopUp').addEventListener('click', () => $('balanceTopUpModal').classList.remove('open'));
+    $('btCardId').addEventListener('change', refreshBalanceTopUpMeta);
+    $('balanceTopUpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cardId = $('btCardId').value || 'MAIN';
+      const rawAmt = Math.abs(Number($('btAmount').value) || 0);
+      if (!rawAmt) {
+        showToast('Please enter a valid amount.');
+        return;
+      }
+      const isAdd = state.balanceTopUpMode !== 'sub';
+      const delta = isAdd ? rawAmt : -rawAmt;
+      const note = $('btNote').value.trim();
+
+      if (cardId === 'MAIN') {
+        const entry = {
+          id: 'mtu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          amount: delta,
+          note: note || (isAdd ? 'Manual top-up' : 'Manual adjustment'),
+          date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }),
+          cycle: state.data && state.data.activeCycle && state.data.activeCycle !== 'ALL' ? state.data.activeCycle : ''
+        };
+        state.mainTopUps = [...(state.mainTopUps || []), entry];
+        saveLocalMainTopUps(state.mainTopUps);
+        $('balanceTopUpModal').classList.remove('open');
+        renderBalanceCards();
+        renderAnalytics();
+        showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to Main Balance!` : `Subtracted ${formatRpPlain(rawAmt)} from Main Balance.`);
+      } else {
+        const card = (state.balanceCards || []).find(c => c.id === cardId);
+        if (!card) return;
+        const updated = { ...card, amount: (Number(card.amount) || 0) + delta };
+        state.balanceCards = state.balanceCards.map(c => c.id === cardId ? updated : c);
+        saveLocalBalances(state.balanceCards);
+        $('balanceTopUpModal').classList.remove('open');
+        renderBalanceCards();
+        showToast(isAdd ? `Added ${formatRpPlain(rawAmt)} to ${card.name}!` : `Subtracted ${formatRpPlain(rawAmt)} from ${card.name}.`);
+      }
+    });
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Seed local goals & extra balance cards right away even before auth finishes
+    // Seed local goals, extra balance cards & manual top-ups right away even before auth finishes
     state.savingGoals = loadLocalGoals();
     state.balanceCards = loadLocalBalances();
+    state.mainTopUps = loadLocalMainTopUps();
     renderSaving();
 
     loadDashboard();

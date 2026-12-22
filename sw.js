@@ -1,5 +1,17 @@
-const CACHE_NAME = 'family-finance-v11';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'family-finance-v12';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/logos/jago.svg',
+  './assets/logos/bca.svg',
+  './assets/logos/sinarmas.png',
+  './assets/logos/bri.svg',
+  './assets/logos/tokopedia.svg',
+  './assets/logos/gojek.svg',
+  './assets/logos/shopee.svg',
+  './assets/logos/blibli.svg'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
