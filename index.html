@@ -1101,6 +1101,290 @@
       flex-shrink: 0;
     }
 
+    .seg-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-switch-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .seg-switch-btn.active {
+      background: var(--lime);
+      color: #0b0d0c;
+    }
+
+    .review-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(251, 146, 60, 0.55);
+      background: rgba(251, 146, 60, 0.12);
+      color: #fdba74;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .review-banner:active {
+      transform: scale(0.99);
+    }
+
+    .tx-row.tx-tappable {
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .tx-row.tx-tappable:active {
+      opacity: 0.7;
+    }
+
+    .cat-chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .white-sheet .cat-chip {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .cat-chip.needs-cat {
+      background: rgba(251, 146, 60, 0.14);
+      border: 1px dashed rgba(251, 146, 60, 0.6);
+      color: #fb923c;
+    }
+
+    .white-sheet .cat-chip.needs-cat {
+      background: #fff7ed;
+      border: 1px dashed #fb923c;
+      color: #c2410c;
+    }
+
+    .cat-dot-sm {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .filter-pill.review-pill {
+      border-color: rgba(251, 146, 60, 0.45);
+      color: #fdba74;
+    }
+
+    .filter-pill.review-pill.active {
+      background: #fb923c;
+      border-color: #fb923c;
+      color: #0b0d0c;
+    }
+
+    .cat-picker-tx {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cat-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .cat-tile:active {
+      transform: scale(0.97);
+    }
+
+    .cat-tile.active {
+      border-color: var(--lime);
+      background: rgba(180, 243, 76, 0.14);
+      color: var(--lime);
+    }
+
+    .cat-tile-icon {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .cat-tile-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .rule-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+
+    .rule-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .rule-check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--lime);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .cat-modal-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .inline-link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--lime);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    .inline-link-btn.muted-link {
+      color: var(--text-muted);
+    }
+
+    .new-cat-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .emoji-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .emoji-chip {
+      width: 34px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .emoji-chip.active {
+      border-color: var(--lime);
+      background: rgba(180, 243, 76, 0.16);
+    }
+
+    .cat-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .rules-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
     .group-info {
       flex: 1;
       min-width: 0;
@@ -2112,12 +2396,20 @@
       </button>
 
       <div class="dark-card">
-        <div class="section-row" style="margin-bottom:10px;">
+        <div class="section-row" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">
           <h2 class="section-title">Spending Breakdown</h2>
-          <span class="muted" style="font-size:11px;">Tap to filter</span>
+          <div class="seg-switch" role="tablist" aria-label="Breakdown mode">
+            <button type="button" class="seg-switch-btn active" id="btnModeCategory" onclick="setAnalyticsBreakdownMode('category')">By Category</button>
+            <button type="button" class="seg-switch-btn" id="btnModeSource" onclick="setAnalyticsBreakdownMode('source')">By Source</button>
+          </div>
         </div>
+        <div id="analyticsReviewBanner"></div>
         <div class="seg-bar" id="analyticsSegBar"></div>
         <div id="analyticsGroupRows"></div>
+        <div class="cat-modal-links" id="analyticsCatFooter" style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+          <button type="button" class="inline-link-btn" onclick="openCategoryManager()">+ New Category</button>
+          <button type="button" class="inline-link-btn muted-link" id="btnAnalyticsRulesLink" onclick="openCategoryManager('rules')">Manage rules</button>
+        </div>
       </div>
 
       <div class="section-row" style="margin-top:6px;">
@@ -2378,6 +2670,55 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="categoryPickerModal" role="dialog" aria-modal="true" aria-labelledby="catPickerTitle">
+    <div class="modal-sheet">
+      <div class="sheet-handle" style="background:rgba(255,255,255,0.16);margin-bottom:12px;"></div>
+      <div class="modal-head">
+        <h3 id="catPickerTitle">Choose Category</h3>
+        <button class="close-btn" id="closeCatPicker" type="button">×</button>
+      </div>
+      <div id="catPickerTxPreview" class="hide"></div>
+      <p class="muted" id="catPickerSyncNote" style="margin:0 0 10px;font-size:11.5px;"></p>
+
+      <div class="cat-grid" id="catPickerGrid"></div>
+
+      <div class="rule-box hide" id="catRuleBox">
+        <label class="rule-check-row" for="catRememberChk">
+          <input type="checkbox" id="catRememberChk" />
+          <span>Remember rule for this merchant</span>
+        </label>
+        <div class="field hide" id="catRuleKeywordWrap" style="margin:8px 0 0;">
+          <label for="catRuleKeyword" style="font-size:11px;">Keyword to match (case-insensitive)</label>
+          <input id="catRuleKeyword" type="text" placeholder="e.g. kopi kenangan, warung sari" />
+        </div>
+      </div>
+
+      <div class="cat-modal-links">
+        <button type="button" class="inline-link-btn" id="btnToggleNewCat" onclick="toggleNewCatBox()">+ New Category</button>
+        <button type="button" class="inline-link-btn muted-link" id="btnToggleManageRules" onclick="toggleManageRulesBox()">Manage rules</button>
+      </div>
+
+      <div class="new-cat-box hide" id="newCatBox">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="ncName">Category Name</label>
+          <input id="ncName" type="text" maxlength="24" placeholder="e.g. Kids, Gifts, Coffee, Pets" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="ncIcon">Emoji Icon</label>
+          <input id="ncIcon" type="text" maxlength="4" value="🎯" style="width:76px;text-align:center;font-size:16px;" />
+          <div class="emoji-chips" id="ncEmojiChips"></div>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>Color Accent</label>
+          <div class="swatch-row" id="ncColorRow"></div>
+        </div>
+        <button type="button" class="btn" id="btnSaveNewCat" onclick="saveNewCustomCategory()">Create Category</button>
+      </div>
+
+      <div class="new-cat-box hide" id="manageRulesBox"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -2388,6 +2729,9 @@
     const STORAGE_PRIVACY_KEY = 'ff_hide_balances';
     const STORAGE_BALANCES_KEY = 'ff_balance_cards_v1';
     const STORAGE_MAIN_TOPUPS_KEY = 'ff_main_topups_v1';
+    const STORAGE_CUSTOM_CATS_KEY = 'ff_custom_categories_v1';
+    const STORAGE_CAT_RULES_KEY = 'ff_category_rules_v1';
+    const STORAGE_TX_CAT_OVERRIDES_KEY = 'ff_tx_cat_overrides_v1';
 
     const BALANCE_THEMES = {
       obsidian: {
@@ -2609,12 +2953,69 @@
       return { icon: '🎯', bg: 'linear-gradient(135deg,#b4f34c,#5eead4)', color: '#b4f34c' };
     }
 
+    const DEFAULT_PURPOSE_CATS = [
+      { id: 'food', name: 'Food & Dining', icon: '🍜', color: '#fb923c', builtin: true },
+      { id: 'groceries', name: 'Groceries', icon: '🛒', color: '#4ade80', builtin: true },
+      { id: 'shopping', name: 'Shopping', icon: '🛍️', color: '#b4f34c', builtin: true },
+      { id: 'transport', name: 'Transport', icon: '🚗', color: '#5eead4', builtin: true },
+      { id: 'entertainment', name: 'Entertainment', icon: '🎬', color: '#c084fc', builtin: true },
+      { id: 'loans', name: 'Loans & Bills', icon: '📄', color: '#b2b8ff', builtin: true },
+      { id: 'health', name: 'Health', icon: '💊', color: '#fda4af', builtin: true },
+      { id: 'uncategorized', name: 'Uncategorized', icon: '🏷️', color: '#94a3b8', builtin: true }
+    ];
+
+    const CAT_COLOR_SWATCHES = ['#fb923c', '#4ade80', '#b4f34c', '#5eead4', '#7dd3fc', '#b2b8ff', '#c084fc', '#fda4af', '#facc15', '#94a3b8'];
+    const CAT_EMOJI_PRESETS = ['🍜', '☕', '🛒', '🛍️', '🚗', '⛽', '🎬', '🎮', '📄', '💊', '👶', '🎁', '✈️', '🏠', '🐾', '🎯'];
+
+    const BUILTIN_CAT_KEYWORDS = [
+      {
+        id: 'loans',
+        regex: /\b(loan|loan#|cicilan|dana cepat|installment|payoff|pinjaman|kpr|angsuran|tagihan|tokopedia card|kartu kredit|credit card|bill|bills|utility|utilities|listrik|pln|pdam|internet|indihome|biznet|first media|myrepublic|wifi|pulsa|paket data|telkomsel|indosat|smartfren|bpjs|asuransi|insurance|pajak|tax|ipl|rent|sewa|tuition|spp|sekolah|school)\b/i
+      },
+      {
+        id: 'health',
+        regex: /\b(health|kesehatan|apotek|apotik|kimia farma|century|k24|guardian|watsons|halodoc|alodokter|dokter|doctor|klinik|clinic|rumah sakit|hospital|obat|vitamin|prodia|gigi|dental|optik|gym|fitness)\b/i
+      },
+      {
+        id: 'food',
+        regex: /\b(makan|food|dining|resto|restoran|restaurant|cafe|coffee|kopi|warung|warteg|bakso|mie|soto|sate|nasi|ayam|pizza|burger|sushi|bakery|roti|starbucks|kfc|mcd|hokben|yoshinoya|marugame|gofood|grabfood|shopeefood|chatime|mixue|janji jiwa|kenangan|fore|point coffee|dunkin|snack|minum|dinner|lunch|breakfast|catering)\b/i
+      },
+      {
+        id: 'groceries',
+        regex: /\b(grocery|groceries|alfamart|alfamidi|indomaret|superindo|hypermart|lottemart|transmart|carrefour|ranch market|farmers market|sayur|buah|beras|sembako|pantry|minimarket|supermarket|pasar|galon|lpg|household|cleaning|sabun|popok|diaper)\b/i
+      },
+      {
+        id: 'entertainment',
+        regex: /\b(entertainment|hiburan|netflix|spotify|youtube|disney|vidio|prime video|hbo|apple tv|icloud|google one|google play|app store|cinema|bioskop|xxi|cgv|cinepolis|tix id|steam|playstation|psn|nintendo|xbox|game|roblox|mobile legends|valorant|konser|concert|karaoke|timezone|hobby|hobi|gramedia|streaming|subscription)\b/i
+      },
+      {
+        id: 'transport',
+        regex: /\b(transport|goride|gocar|daily ride|grab|grabbike|grabcar|bluebird|taxi|maxim|indrive|pertamina|shell|bensin|bbm|fuel|tol|e-toll|etoll|flazz|parkir|parking|kai|kereta|whoosh|commuter|krl|mrt|lrt|transjakarta|flight|tiket|traveloka|service motor|service mobil|oli|cuci mobil)\b/i
+      },
+      {
+        id: 'shopping',
+        regex: /\b(belanja|shopping|tokopedia|shopee|blibli|lazada|zalora|uniqlo|zara|miniso|mr diy|ace hardware|ikea|informa|appliance|electronic|electronics|gadget|baju|sepatu|fashion|pakaian|cosmetic|skincare|sociolla|sephora|decor|home supplies)\b/i
+      }
+    ];
+
+    const HASHTAG_CAT_ALIASES = {
+      makan: 'food', food: 'food', kopi: 'food', dining: 'food', resto: 'food',
+      groceries: 'groceries', grocery: 'groceries', sembako: 'groceries', dapur: 'groceries',
+      belanja: 'shopping', shopping: 'shopping', shop: 'shopping',
+      transport: 'transport', bensin: 'transport', tol: 'transport', parkir: 'transport',
+      fun: 'entertainment', hiburan: 'entertainment', entertainment: 'entertainment', game: 'entertainment',
+      tagihan: 'loans', bill: 'loans', bills: 'loans', loan: 'loans', cicilan: 'loans', listrik: 'loans',
+      health: 'health', sehat: 'health', kesehatan: 'health', obat: 'health', dokter: 'health'
+    };
+
     const state = {
       data: null,
       activeCycle: '',
       activeTab: 'home',
       homeCardFilter: 'ALL',
       txFilter: 'ALL',
+      analyticsBreakdownMode: 'category',
+      analyticsCatFilter: 'ALL',
       analyticsFilter: 'ALL',
       analyticsActiveIdx: null,
       savingGoals: [],
@@ -2623,6 +3024,14 @@
       balanceCardsRemote: false,
       mainTopUps: [],
       mainTopUpsRemote: false,
+      customCategories: [],
+      customCategoriesRemote: false,
+      categoryRules: [],
+      categoryRulesRemote: false,
+      txCatOverrides: {},
+      txRenderList: [],
+      activePickerTx: null,
+      newCatColor: '#fb923c',
       balanceTopUpMode: 'add',
       selectedBalanceTheme: 'lavender',
       hideBalances: localStorage.getItem(STORAGE_PRIVACY_KEY) === '1'
@@ -2915,6 +3324,39 @@
       } else {
         state.mainTopUps = loadLocalMainTopUps();
         state.mainTopUpsRemote = false;
+      }
+
+      if (Array.isArray(raw.customCategories)) {
+        state.customCategories = normalizeCustomCategories(raw.customCategories);
+        state.customCategoriesRemote = true;
+        saveLocalCustomCats(state.customCategories);
+      } else {
+        state.customCategories = loadLocalCustomCats();
+        state.customCategoriesRemote = false;
+      }
+
+      if (Array.isArray(raw.categoryRules)) {
+        state.categoryRules = normalizeCategoryRules(raw.categoryRules);
+        state.categoryRulesRemote = true;
+        saveLocalCatRules(state.categoryRules);
+      } else {
+        state.categoryRules = loadLocalCatRules();
+        state.categoryRulesRemote = false;
+      }
+
+      if (state.categoryRulesRemote) {
+        const cleaned = {};
+        const existingOverrides = loadLocalTxOverrides();
+        txs.forEach(t => {
+          const k = getTxStableKey(t);
+          if (existingOverrides[k] && !matchExplicitSheetCategory(t.kategori)) {
+            cleaned[k] = existingOverrides[k];
+          }
+        });
+        state.txCatOverrides = cleaned;
+        saveLocalTxOverrides(cleaned);
+      } else {
+        state.txCatOverrides = loadLocalTxOverrides();
       }
 
       return {
@@ -3409,10 +3851,19 @@
 
       renderHomeTransactions();
 
-      // Populate category dropdown in Add Expense modal
-      $('fKategori').innerHTML = (d.categories || []).map(c =>
-        `<option value="${escapeHtml(c.kategori)}">${escapeHtml(c.kategori)}</option>`
-      ).join('');
+      // Populate category dropdown in Add Expense modal (Purpose + Master Sheet)
+      const purposeOpts = getAllPurposeCategories()
+        .filter(c => c.id !== 'uncategorized')
+        .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon + ' ' + c.name)}</option>`)
+        .join('');
+      const masterNames = new Set(getAllPurposeCategories().map(c => c.name.toLowerCase()));
+      const sheetOpts = (d.categories || [])
+        .filter(c => c.kategori && !masterNames.has(String(c.kategori).toLowerCase()))
+        .map(c => `<option value="${escapeHtml(c.kategori)}">${escapeHtml(c.kategori)}</option>`)
+        .join('');
+      $('fKategori').innerHTML =
+        `<optgroup label="Purpose Categories">${purposeOpts}</optgroup>` +
+        (sheetOpts ? `<optgroup label="Sheet Categories">${sheetOpts}</optgroup>` : '');
 
       renderFilterPills();
       renderTransactions();
@@ -3421,18 +3872,494 @@
       switchTab(state.activeTab);
     }
 
+    // ==================== PURPOSE CATEGORIES, RULES & PICKER ====================
+    function normalizeCustomCategories(list) {
+      if (!Array.isArray(list)) return [];
+      return list
+        .filter(c => c && typeof c === 'object' && String(c.name || '').trim())
+        .map((c, idx) => {
+          const name = String(c.name).trim().slice(0, 24);
+          const slug = String(c.id || ('custom_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + idx)).trim();
+          return {
+            id: slug,
+            name,
+            icon: String(c.icon || '🎯').trim().slice(0, 4) || '🎯',
+            color: /^#[0-9a-f]{3,6}$/i.test(String(c.color || '')) ? String(c.color) : '#fb923c',
+            builtin: false
+          };
+        });
+    }
+
+    function normalizeCategoryRules(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = new Set();
+      return list
+        .filter(r => r && typeof r === 'object' && String(r.keyword || '').trim() && String(r.category || '').trim())
+        .map(r => ({
+          keyword: String(r.keyword).trim().toLowerCase(),
+          category: String(r.category).trim()
+        }))
+        .filter(r => {
+          if (seen.has(r.keyword)) return false;
+          seen.add(r.keyword);
+          return true;
+        });
+    }
+
+    function loadLocalCustomCats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CUSTOM_CATS_KEY);
+        return raw ? normalizeCustomCategories(JSON.parse(raw)) : [];
+      } catch { return []; }
+    }
+    function saveLocalCustomCats(list) {
+      try { localStorage.setItem(STORAGE_CUSTOM_CATS_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function loadLocalCatRules() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CAT_RULES_KEY);
+        return raw ? normalizeCategoryRules(JSON.parse(raw)) : [];
+      } catch { return []; }
+    }
+    function saveLocalCatRules(list) {
+      try { localStorage.setItem(STORAGE_CAT_RULES_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function loadLocalTxOverrides() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TX_CAT_OVERRIDES_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+      } catch { return {}; }
+    }
+    function saveLocalTxOverrides(obj) {
+      try { localStorage.setItem(STORAGE_TX_CAT_OVERRIDES_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function getAllPurposeCategories() {
+      const base = DEFAULT_PURPOSE_CATS.filter(c => c.id !== 'uncategorized');
+      const uncat = DEFAULT_PURPOSE_CATS.find(c => c.id === 'uncategorized');
+      return [...base, ...(state.customCategories || []), uncat];
+    }
+
+    function findPurposeCat(val) {
+      const s = String(val || '').trim().toLowerCase();
+      if (!s) return null;
+      const all = getAllPurposeCategories();
+      return all.find(c => c.id.toLowerCase() === s || c.name.toLowerCase() === s) || null;
+    }
+
+    function getPurposeCatById(id) {
+      return findPurposeCat(id) || DEFAULT_PURPOSE_CATS[DEFAULT_PURPOSE_CATS.length - 1];
+    }
+
+    function matchExplicitSheetCategory(rawCat) {
+      const s = String(rawCat || '').trim().toLowerCase();
+      if (!s || s === 'lain-lain' || s === 'lainnya' || s === 'other' || s === 'uncategorized') return null;
+      const direct = findPurposeCat(s);
+      if (direct && direct.id !== 'uncategorized') return direct;
+      if (/(cicilan bank jago|dana cepat|kartu kredit bca|bri tokopedia card|tokopedia card)/i.test(s)) {
+        return getPurposeCatById('loans');
+      }
+      return null;
+    }
+
+    function getTxStableKey(t) {
+      const note = String(t && t.catatan || '');
+      const m = note.match(/ID:\s*([a-zA-Z0-9]+)/);
+      if (m) return 'msg:' + m[1];
+      if (t && t.rowIndex) return 'row:' + t.rowIndex + '|' + (t.tanggal || '') + '|' + (Number(t.nominal) || 0);
+      return [t && t.tanggal || '', Number(t && t.nominal) || 0, String(t && t.deskripsi || '').trim()].join('|');
+    }
+
+    function resolveTxCategory(t) {
+      if (!t) return getPurposeCatById('uncategorized');
+
+      // 1. Optimistic / local-only override
+      const sk = getTxStableKey(t);
+      const ov = state.txCatOverrides && state.txCatOverrides[sk];
+      if (ov) {
+        const ovCat = findPurposeCat(ov);
+        if (ovCat) return ovCat;
+      }
+
+      // 2. Explicit Google Sheet category (user-edited or legacy debt categories)
+      const explicit = matchExplicitSheetCategory(t.kategori);
+      if (explicit) return explicit;
+
+      // 3. Learned merchant rules (longest keyword wins)
+      const hay = [t.deskripsi, t.description, t.catatan, t.notes, t.metode, t.method]
+        .filter(Boolean).join(' ').toLowerCase();
+      const sortedRules = (state.categoryRules || []).slice().sort((a, b) => b.keyword.length - a.keyword.length);
+      for (let i = 0; i < sortedRules.length; i++) {
+        const r = sortedRules[i];
+        if (r.keyword && hay.includes(r.keyword.toLowerCase())) {
+          const ruleCat = findPurposeCat(r.category);
+          if (ruleCat) return ruleCat;
+        }
+      }
+
+      // 4. Hashtags inside description / notes (e.g. #makan, #fun)
+      const hashMatches = hay.match(/#([a-z0-9_]+)/g) || [];
+      for (let i = 0; i < hashMatches.length; i++) {
+        const tag = hashMatches[i].slice(1);
+        const aliasId = HASHTAG_CAT_ALIASES[tag];
+        if (aliasId) return getPurposeCatById(aliasId);
+        const customHit = findPurposeCat(tag);
+        if (customHit && customHit.id !== 'uncategorized') return customHit;
+      }
+
+      // 5. Built-in keyword dictionary
+      for (let i = 0; i < BUILTIN_CAT_KEYWORDS.length; i++) {
+        if (BUILTIN_CAT_KEYWORDS[i].regex.test(hay)) {
+          return getPurposeCatById(BUILTIN_CAT_KEYWORDS[i].id);
+        }
+      }
+
+      // 6. Uncategorized (ready for 1-tap review)
+      return getPurposeCatById('uncategorized');
+    }
+
+    function extractSuggestedRuleKeyword(t) {
+      let s = String((t && t.deskripsi) || '').trim();
+      s = s.replace(/\[[^\]]*\]/g, ' ');
+      s = s.replace(/\b(qris|pembayaran|transfer|transaksi|berhasil|auto-gmail|va|bca|jago|bri|sinarmas|mandiri|pt|cv|tbk)\b/gi, ' ');
+      s = s.replace(/\b\d{4,}\b/g, ' ');
+      s = s.replace(/[^a-zA-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      return s.split(' ').slice(0, 3).join(' ').slice(0, 28);
+    }
+
+    async function sendCategorySyncAction(action, payload, kind) {
+      const apiUrl = getApiUrl();
+      const pin = getPin();
+      if (!apiUrl || !pin) return { ok: false, localOnly: true };
+      const wasRemote = kind === 'customCategories' ? state.customCategoriesRemote : state.categoryRulesRemote;
+      try {
+        const res = await fetchWithTimeout(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action, token: pin, ...payload })
+        }, 15000);
+        if (res && res.ok !== false) {
+          const data = res.data || res;
+          if (data && Array.isArray(data.customCategories)) {
+            state.customCategories = normalizeCustomCategories(data.customCategories);
+            state.customCategoriesRemote = true;
+            saveLocalCustomCats(state.customCategories);
+          }
+          if (data && Array.isArray(data.categoryRules)) {
+            state.categoryRules = normalizeCategoryRules(data.categoryRules);
+            state.categoryRulesRemote = true;
+            saveLocalCatRules(state.categoryRules);
+          }
+          return { ok: true, localOnly: false };
+        }
+        return { ok: false, localOnly: true };
+      } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        const isCorsOrNet = err instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(rawMsg);
+        if (wasRemote && isCorsOrNet) {
+          setTimeout(() => { loadDashboard(); }, 1800);
+          return { ok: false, corsPending: true };
+        }
+        return { ok: false, localOnly: true };
+      }
+    }
+
+    function renderNewCatSelectors() {
+      const emojiBox = $('ncEmojiChips');
+      const curEmoji = ($('ncIcon').value || '🎯').trim();
+      emojiBox.innerHTML = CAT_EMOJI_PRESETS.map(em =>
+        `<button type="button" class="emoji-chip${em === curEmoji ? ' active' : ''}" onclick="selectNewCatEmoji('${em}')">${em}</button>`
+      ).join('');
+      $('ncColorRow').innerHTML = CAT_COLOR_SWATCHES.map(hex =>
+        `<button type="button" class="swatch-btn${hex === state.newCatColor ? ' active' : ''}" style="background:${hex};" aria-label="${hex}" onclick="selectNewCatColor('${hex}')"></button>`
+      ).join('');
+    }
+
+    function selectNewCatEmoji(em) {
+      $('ncIcon').value = em;
+      renderNewCatSelectors();
+    }
+
+    function selectNewCatColor(hex) {
+      state.newCatColor = hex;
+      renderNewCatSelectors();
+    }
+
+    function renderCatPickerGrid() {
+      const curCat = state.activePickerTx ? resolveTxCategory(state.activePickerTx) : null;
+      const cats = getAllPurposeCategories();
+      $('catPickerGrid').innerHTML = cats.map(c => {
+        const isActive = curCat && curCat.id === c.id;
+        return `
+          <button type="button" class="cat-tile${isActive ? ' active' : ''}" onclick="pickTxCategory('${escapeHtml(c.id)}')">
+            <span class="cat-tile-icon">${escapeHtml(c.icon)}</span>
+            <span class="cat-tile-label">${escapeHtml(c.name)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderManageRulesBox() {
+      const box = $('manageRulesBox');
+      const customCats = state.customCategories || [];
+      const rules = state.categoryRules || [];
+
+      const customHtml = customCats.length
+        ? customCats.map(c => `
+            <div class="rules-list-item">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <span class="cat-dot-sm" style="background:${c.color};width:8px;height:8px;"></span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</span>
+              </div>
+              <button type="button" class="topup-del-btn" aria-label="Delete ${escapeHtml(c.name)}" onclick="deleteCustomCategoryById('${escapeHtml(c.id)}')">×</button>
+            </div>`).join('')
+        : '<div class="muted" style="font-size:11.5px;margin-bottom:8px;">No custom categories yet.</div>';
+
+      const rulesHtml = rules.length
+        ? rules.map(r => {
+            const cat = findPurposeCat(r.category);
+            const label = cat ? `${cat.icon} ${cat.name}` : r.category;
+            const safeKw = escapeHtml(r.keyword).replace(/'/g, '&#39;');
+            return `
+              <div class="rules-list-item">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">"${escapeHtml(r.keyword)}"</div>
+                  <div class="muted" style="font-size:11px;">→ ${escapeHtml(label)}</div>
+                </div>
+                <button type="button" class="topup-del-btn" aria-label="Delete rule" onclick="deleteCategoryRuleByKeyword('${safeKw}')">×</button>
+              </div>`;
+          }).join('')
+        : '<div class="muted" style="font-size:11.5px;">No saved merchant rules yet. Check "Remember rule" when categorizing a transaction.</div>';
+
+      box.innerHTML = `
+        <div class="topup-history-title" style="margin-bottom:6px;">Custom Categories (${customCats.length})</div>
+        ${customHtml}
+        <div class="topup-history-title" style="margin:10px 0 6px;">Auto-Category Rules (${rules.length})</div>
+        ${rulesHtml}`;
+    }
+
+    function toggleNewCatBox(forceOpen) {
+      const box = $('newCatBox');
+      const shouldOpen = forceOpen !== undefined ? forceOpen : box.classList.contains('hide');
+      box.classList.toggle('hide', !shouldOpen);
+      if (shouldOpen) {
+        $('manageRulesBox').classList.add('hide');
+        renderNewCatSelectors();
+      }
+    }
+
+    function toggleManageRulesBox(forceOpen) {
+      const box = $('manageRulesBox');
+      const shouldOpen = forceOpen !== undefined ? forceOpen : box.classList.contains('hide');
+      box.classList.toggle('hide', !shouldOpen);
+      if (shouldOpen) {
+        $('newCatBox').classList.add('hide');
+        renderManageRulesBox();
+      }
+    }
+
+    function openCategoryPickerByIndex(idx) {
+      const d = state.data;
+      if (!d || !d.transactions || !d.transactions[idx]) return;
+      const t = d.transactions[idx];
+      state.activePickerTx = t;
+
+      $('catPickerTitle').textContent = 'Choose Category';
+      const provKey = classifyTransaction(t);
+      const preview = $('catPickerTxPreview');
+      preview.className = 'cat-picker-tx';
+      preview.innerHTML = `
+        ${brandCircleHtml(provKey)}
+        <div class="tx-info">
+          <div class="tx-name" style="color:var(--text);">${escapeHtml(t.deskripsi || '-')}</div>
+          <div class="tx-sub" style="color:var(--text-muted);">${escapeHtml(formatShortDate(t.tanggal))} • ${formatRp(t.nominal)}</div>
+        </div>`;
+
+      const synced = state.categoryRulesRemote || state.customCategoriesRemote;
+      $('catPickerSyncNote').textContent = synced
+        ? 'Tap a category to save directly to Google Sheet.'
+        : 'Tap a category to save locally (update Code.gs v7 to sync across devices).';
+
+      const suggested = extractSuggestedRuleKeyword(t);
+      $('catRuleBox').classList.remove('hide');
+      $('catRememberChk').checked = false;
+      $('catRuleKeywordWrap').classList.add('hide');
+      $('catRuleKeyword').value = suggested;
+      $('catPickerGrid').classList.remove('hide');
+      $('newCatBox').classList.add('hide');
+      $('manageRulesBox').classList.add('hide');
+      $('btnToggleManageRules').textContent = `Manage rules (${(state.categoryRules || []).length})`;
+
+      renderCatPickerGrid();
+      $('categoryPickerModal').classList.add('open');
+    }
+
+    function openCategoryManager(section) {
+      state.activePickerTx = null;
+      $('catPickerTitle').textContent = section === 'rules' ? 'Categories & Auto-Rules' : 'New Purpose Category';
+      $('catPickerTxPreview').classList.add('hide');
+      $('catRuleBox').classList.add('hide');
+      $('catPickerGrid').classList.add('hide');
+      const synced = state.categoryRulesRemote || state.customCategoriesRemote;
+      $('catPickerSyncNote').textContent = synced
+        ? 'Custom categories and merchant rules sync with Google Sheet.'
+        : 'Stored locally until Code.gs v7 is deployed.';
+      $('btnToggleManageRules').textContent = `Manage rules (${(state.categoryRules || []).length})`;
+
+      if (section === 'rules') {
+        toggleManageRulesBox(true);
+      } else {
+        $('ncName').value = '';
+        $('ncIcon').value = '🎯';
+        toggleNewCatBox(true);
+      }
+      $('categoryPickerModal').classList.add('open');
+    }
+
+    async function pickTxCategory(catId) {
+      const t = state.activePickerTx;
+      const cat = findPurposeCat(catId);
+      if (!t || !cat) return;
+
+      const sk = getTxStableKey(t);
+      const remember = $('catRememberChk').checked;
+      const kw = remember ? $('catRuleKeyword').value.trim().toLowerCase() : '';
+
+      // Optimistic local state update
+      t.kategori = cat.name;
+      state.txCatOverrides[sk] = cat.id;
+      saveLocalTxOverrides(state.txCatOverrides);
+
+      if (kw && cat.id !== 'uncategorized') {
+        const nextRules = (state.categoryRules || []).filter(r => r.keyword !== kw);
+        nextRules.push({ keyword: kw, category: cat.name });
+        state.categoryRules = normalizeCategoryRules(nextRules);
+        saveLocalCatRules(state.categoryRules);
+      }
+
+      $('categoryPickerModal').classList.remove('open');
+      renderAll();
+
+      const result = await sendCategorySyncAction('updateTransactionCategory', {
+        rowIndex: t.rowIndex || 0,
+        tanggal: t.tanggal || '',
+        deskripsi: t.deskripsi || '',
+        nominal: Number(t.nominal) || 0,
+        catatan: t.catatan || '',
+        category: cat.name,
+        rememberKeyword: (kw && cat.id !== 'uncategorized') ? kw : ''
+      }, 'categoryRules');
+
+      if (result.ok) {
+        delete state.txCatOverrides[sk];
+        saveLocalTxOverrides(state.txCatOverrides);
+        renderAll();
+        showToast(kw ? `Set ${cat.icon} ${cat.name} + saved rule "${kw}"!` : `Saved as ${cat.icon} ${cat.name}!`);
+      } else if (result.corsPending) {
+        showToast(`Saved ${cat.icon} ${cat.name} — syncing...`);
+      } else {
+        showToast(kw ? `Set ${cat.icon} ${cat.name} + rule locally.` : `Set ${cat.icon} ${cat.name} locally.`);
+      }
+    }
+
+    async function saveNewCustomCategory() {
+      const name = ($('ncName').value || '').trim().slice(0, 24);
+      const icon = ($('ncIcon').value || '🎯').trim().slice(0, 4) || '🎯';
+      const color = state.newCatColor || '#fb923c';
+      if (!name) {
+        showToast('Please enter a category name.');
+        return;
+      }
+      if (findPurposeCat(name)) {
+        showToast('A category with that name already exists.');
+        return;
+      }
+      const newCat = {
+        id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name,
+        icon,
+        color,
+        builtin: false
+      };
+      state.customCategories = [...(state.customCategories || []), newCat];
+      saveLocalCustomCats(state.customCategories);
+      $('ncName').value = '';
+      toggleNewCatBox(false);
+
+      if (state.activePickerTx) {
+        renderCatPickerGrid();
+      } else {
+        toggleManageRulesBox(true);
+      }
+      renderAll();
+
+      const result = await sendCategorySyncAction('addCustomCategory', newCat, 'customCategories');
+      renderAll();
+      if (result.ok) {
+        showToast(`Created ${icon} ${name} & synced!`);
+      } else if (result.corsPending) {
+        showToast(`Created ${icon} ${name} — syncing...`);
+      } else {
+        showToast(`Created ${icon} ${name} locally.`);
+      }
+    }
+
+    async function deleteCustomCategoryById(id) {
+      const cat = (state.customCategories || []).find(c => c.id === id);
+      if (!cat) return;
+      if (!confirm(`Delete custom category "${cat.name}"?`)) return;
+      state.customCategories = state.customCategories.filter(c => c.id !== id);
+      saveLocalCustomCats(state.customCategories);
+      if (state.analyticsCatFilter === id) state.analyticsCatFilter = 'ALL';
+      renderManageRulesBox();
+      renderAll();
+
+      const result = await sendCategorySyncAction('deleteCustomCategory', { id }, 'customCategories');
+      if (result.ok) {
+        showToast('Custom category deleted from Sheet.');
+      } else if (result.corsPending) {
+        showToast('Removal sent — syncing...');
+      } else {
+        showToast('Custom category deleted locally.');
+      }
+    }
+
+    async function deleteCategoryRuleByKeyword(kw) {
+      const target = String(kw || '').trim().toLowerCase();
+      state.categoryRules = (state.categoryRules || []).filter(r => r.keyword !== target);
+      saveLocalCatRules(state.categoryRules);
+      $('btnToggleManageRules').textContent = `Manage rules (${state.categoryRules.length})`;
+      renderManageRulesBox();
+      renderAll();
+
+      const result = await sendCategorySyncAction('deleteCategoryRule', { keyword: target }, 'categoryRules');
+      if (result.ok) {
+        showToast('Auto-category rule removed from Sheet.');
+      } else if (result.corsPending) {
+        showToast('Removal sent — syncing...');
+      } else {
+        showToast('Auto-category rule removed locally.');
+      }
+    }
+
     function buildTxRowHtml(t) {
       const key = classifyTransaction(t);
       const b = BRANDS[key] || BRANDS.other;
+      const cat = resolveTxCategory(t);
       const dateStr = formatShortDate(t.tanggal);
-      const catStr = t.kategori || b.label;
+      const isUncat = cat.id === 'uncategorized';
+      const idx = state.data && state.data.transactions ? state.data.transactions.indexOf(t) : -1;
+      const chipHtml = isUncat
+        ? `<span class="cat-chip needs-cat">＋ Set category</span>`
+        : `<span class="cat-chip"><span class="cat-dot-sm" style="background:${cat.color};"></span>${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>`;
       return `
-        <div class="tx-row">
+        <div class="tx-row tx-tappable" onclick="openCategoryPickerByIndex(${idx})" role="button" tabindex="0">
           ${brandCircleHtml(key)}
           <div class="tx-info">
             <div class="tx-name">${escapeHtml(t.deskripsi || '-')}</div>
-            <div class="tx-sub">${escapeHtml(catStr)} • ${escapeHtml(dateStr)}</div>
-            ${t.catatan ? `<div class="tx-note">${escapeHtml(t.catatan)}</div>` : ''}
+            <div class="tx-sub">${escapeHtml(b.label)} • ${escapeHtml(dateStr)}</div>
+            <div class="cat-chip-row">${chipHtml}</div>
           </div>
           <div class="tx-amount outflow">${formatRp(t.nominal)}</div>
         </div>`;
@@ -3503,10 +4430,24 @@
       switchTab('transactions');
     }
 
+    function reviewUncategorized() {
+      state.txFilter = 'UNCATEGORIZED';
+      renderFilterPills();
+      renderTransactions();
+      switchTab('transactions');
+    }
+
     function renderFilterPills() {
-      const hasOther = state.data && state.data.transactions.some(t => classifyTransaction(t) === 'other');
+      const txs = (state.data && state.data.transactions) || [];
+      const hasOther = txs.some(t => classifyTransaction(t) === 'other');
+      const uncatCount = txs.filter(t => resolveTxCategory(t).id === 'uncategorized').length;
       const filters = [
-        { k: 'ALL', l: 'All' },
+        { k: 'ALL', l: 'All' }
+      ];
+      if (uncatCount > 0) {
+        filters.push({ k: 'UNCATEGORIZED', l: `Review (${uncatCount})`, cls: ' review-pill' });
+      }
+      filters.push(
         { k: 'jago', l: 'Bank Jago' },
         { k: 'tokopedia', l: 'Tokopedia' },
         { k: 'bca', l: 'BCA' },
@@ -3515,10 +4456,10 @@
         { k: 'blibli', l: 'Blibli' },
         { k: 'sinarmas', l: 'Sinarmas' },
         { k: 'bri', l: 'BRI' }
-      ];
+      );
       if (hasOther) filters.push({ k: 'other', l: 'Other' });
       $('txFilterPills').innerHTML = filters.map(f =>
-        `<button type="button" class="filter-pill ${state.txFilter === f.k ? 'active' : ''}" onclick="state.txFilter='${f.k}';renderFilterPills();renderTransactions();">${f.l}</button>`
+        `<button type="button" class="filter-pill${f.cls || ''} ${state.txFilter === f.k ? 'active' : ''}" onclick="state.txFilter='${f.k}';renderFilterPills();renderTransactions();">${escapeHtml(f.l)}</button>`
       ).join('');
     }
 
@@ -3528,9 +4469,14 @@
       const q = ($('txSearch').value || '').toLowerCase().trim();
       const filtered = d.transactions.filter(t => {
         const key = classifyTransaction(t);
-        if (state.txFilter !== 'ALL' && key !== state.txFilter) return false;
+        const cat = resolveTxCategory(t);
+        if (state.txFilter === 'UNCATEGORIZED') {
+          if (cat.id !== 'uncategorized') return false;
+        } else if (state.txFilter !== 'ALL' && key !== state.txFilter) {
+          return false;
+        }
         if (!q) return true;
-        return [t.deskripsi, t.kategori, t.metode, t.catatan, t.tanggal, BRANDS[key].label]
+        return [t.deskripsi, t.kategori, cat.name, t.metode, t.catatan, t.tanggal, BRANDS[key].label]
           .some(v => String(v || '').toLowerCase().includes(q));
       });
       const sum = filtered.reduce((acc, t) => acc + (Number(t.nominal) || 0), 0);
@@ -3593,6 +4539,18 @@
 
     function setAnalyticsFilter(f) {
       state.analyticsFilter = f;
+      state.analyticsActiveIdx = null;
+      renderAnalytics();
+    }
+
+    function setAnalyticsBreakdownMode(mode) {
+      state.analyticsBreakdownMode = mode === 'source' ? 'source' : 'category';
+      state.analyticsActiveIdx = null;
+      renderAnalytics();
+    }
+
+    function setAnalyticsCatFilter(catId) {
+      state.analyticsCatFilter = catId || 'ALL';
       state.analyticsActiveIdx = null;
       renderAnalytics();
     }
@@ -3698,21 +4656,78 @@
       const d = state.data;
       if (!d) return;
 
-      const filters = [
-        { k: 'ALL', l: 'All' },
-        ...SPENDING_GROUPS.map(g => ({ k: g.key, l: g.pill }))
-      ];
-      $('analyticsFilterPills').innerHTML = filters.map(f =>
-        `<button type="button" class="filter-pill ${state.analyticsFilter === f.k ? 'active' : ''}" onclick="setAnalyticsFilter('${f.k}')">${f.l}</button>`
-      ).join('');
+      const isCatMode = state.analyticsBreakdownMode !== 'source';
+      $('btnModeCategory').classList.toggle('active', isCatMode);
+      $('btnModeSource').classList.toggle('active', !isCatMode);
+      $('analyticsCatFooter').classList.toggle('hide', !isCatMode);
+      $('btnAnalyticsRulesLink').textContent = `Manage rules (${(state.categoryRules || []).length})`;
 
-      const filtered = d.transactions.filter(t => matchesAnalyticsGroup(t, state.analyticsFilter));
+      // Pre-compute purpose category stats across ALL cycle transactions
+      const allCats = getAllPurposeCategories();
+      const catStats = {};
+      allCats.forEach(c => { catStats[c.id] = { cat: c, total: 0, count: 0 }; });
+      let uncatCount = 0;
+      let uncatTotal = 0;
+      d.transactions.forEach(t => {
+        const c = resolveTxCategory(t);
+        if (!catStats[c.id]) catStats[c.id] = { cat: c, total: 0, count: 0 };
+        catStats[c.id].total += Number(t.nominal) || 0;
+        catStats[c.id].count += 1;
+        if (c.id === 'uncategorized') {
+          uncatCount += 1;
+          uncatTotal += Number(t.nominal) || 0;
+        }
+      });
+
+      // Reset stale category filter if deleted/empty
+      if (state.analyticsCatFilter !== 'ALL' && !catStats[state.analyticsCatFilter]) {
+        state.analyticsCatFilter = 'ALL';
+      }
+
+      const activeCatList = Object.values(catStats)
+        .filter(s => s.count > 0)
+        .sort((a, b) => b.total - a.total);
+
+      let filters;
+      let filtered;
+      let activeFilterLabel = 'All';
+
+      if (isCatMode) {
+        filters = [
+          { k: 'ALL', l: 'All' },
+          ...activeCatList.map(s => ({
+            k: s.cat.id,
+            l: `${s.cat.icon} ${s.cat.name}`,
+            cls: s.cat.id === 'uncategorized' ? ' review-pill' : ''
+          }))
+        ];
+        $('analyticsFilterPills').innerHTML = filters.map(f =>
+          `<button type="button" class="filter-pill${f.cls || ''} ${state.analyticsCatFilter === f.k ? 'active' : ''}" onclick="setAnalyticsCatFilter('${escapeHtml(f.k)}')">${escapeHtml(f.l)}</button>`
+        ).join('');
+        filtered = state.analyticsCatFilter === 'ALL'
+          ? d.transactions.slice()
+          : d.transactions.filter(t => resolveTxCategory(t).id === state.analyticsCatFilter);
+        const found = filters.find(f => f.k === state.analyticsCatFilter);
+        activeFilterLabel = found ? found.l : 'All';
+      } else {
+        filters = [
+          { k: 'ALL', l: 'All' },
+          ...SPENDING_GROUPS.map(g => ({ k: g.key, l: g.pill }))
+        ];
+        $('analyticsFilterPills').innerHTML = filters.map(f =>
+          `<button type="button" class="filter-pill ${state.analyticsFilter === f.k ? 'active' : ''}" onclick="setAnalyticsFilter('${f.k}')">${escapeHtml(f.l)}</button>`
+        ).join('');
+        filtered = d.transactions.filter(t => matchesAnalyticsGroup(t, state.analyticsFilter));
+        const found = filters.find(f => f.k === state.analyticsFilter);
+        activeFilterLabel = found ? found.l : 'All';
+      }
+
       const filteredTotal = filtered.reduce((sum, t) => sum + (Number(t.nominal) || 0), 0);
-      const activeFilterObj = filters.find(f => f.k === state.analyticsFilter) || filters[0];
+      const activeKey = isCatMode ? state.analyticsCatFilter : state.analyticsFilter;
 
-      $('analyticsSpentLabel').textContent = state.analyticsFilter === 'ALL'
+      $('analyticsSpentLabel').textContent = activeKey === 'ALL'
         ? 'Total Spent (All)'
-        : `Total Spent • ${activeFilterObj.l}`;
+        : `Total Spent • ${activeFilterLabel}`;
       $('analyticsHeroSpent').innerHTML = formatRpHeroHtml(filteredTotal);
 
       // Build wave series (daily cumulative vs smooth lavender cycle pace)
@@ -3770,64 +4785,114 @@
       const pctOfStart = d.kpi.saldoAwal > 0 ? Math.round((filteredTotal / d.kpi.saldoAwal) * 100) : 0;
       $('analyticsSpentSub').textContent = `${filtered.length} ${filtered.length === 1 ? 'tx' : 'txns'} • ${pctOfStart}% of start`;
 
-      // Highlight insight banner (top purpose group or provider inside active filter)
-      const fStats = getProviderStats(filtered);
-      let topKey = 'jago';
-      let topVal = -1;
-      Object.keys(fStats).forEach(k => {
-        if (fStats[k].total > topVal) {
-          topVal = fStats[k].total;
-          topKey = k;
-        }
-      });
+      // Highlight insight banner (top category in Category mode, top provider in Source mode)
       const totalCyclePct = d.kpi.saldoAwal > 0 ? Math.round((d.kpi.totalSpent / d.kpi.saldoAwal) * 100) : 0;
-      if (topVal > 0) {
-        const topName = BRANDS[topKey].label;
-        $('analyticsInsightTitle').textContent = `Top: ${topName} (${formatRp(topVal)})`;
-        $('analyticsInsightSub').textContent = `${pctOfStart}% of starting balance • Tap to view`;
-        $('analyticsInsightBtn').onclick = () => filterByTag(topKey);
+      const topRealCat = activeCatList.find(s => s.cat.id !== 'uncategorized' && s.total > 0);
+      if (isCatMode && topRealCat) {
+        const sharePct = d.kpi.totalSpent > 0 ? Math.round((topRealCat.total / d.kpi.totalSpent) * 100) : 0;
+        $('analyticsInsightTitle').textContent = `Top: ${topRealCat.cat.icon} ${topRealCat.cat.name} (${formatRp(topRealCat.total)})`;
+        $('analyticsInsightSub').textContent = `${sharePct}% of cycle spending • Tap to filter`;
+        $('analyticsInsightBtn').onclick = () => setAnalyticsCatFilter(topRealCat.cat.id);
       } else {
-        $('analyticsInsightTitle').textContent = `${totalCyclePct}% of starting balance spent`;
-        $('analyticsInsightSub').textContent = `Observation mode • ${d.metrics.daysLeft} days left in cycle`;
-        $('analyticsInsightBtn').onclick = () => switchTab('transactions');
+        const fStats = getProviderStats(filtered);
+        let topKey = 'jago';
+        let topVal = -1;
+        Object.keys(fStats).forEach(k => {
+          if (fStats[k].total > topVal) {
+            topVal = fStats[k].total;
+            topKey = k;
+          }
+        });
+        if (topVal > 0) {
+          const topName = BRANDS[topKey].label;
+          $('analyticsInsightTitle').textContent = `Top: ${topName} (${formatRp(topVal)})`;
+          $('analyticsInsightSub').textContent = `${pctOfStart}% of starting balance • Tap to view`;
+          $('analyticsInsightBtn').onclick = () => filterByTag(topKey);
+        } else {
+          $('analyticsInsightTitle').textContent = `${totalCyclePct}% of starting balance spent`;
+          $('analyticsInsightSub').textContent = `Observation mode • ${d.metrics.daysLeft} days left in cycle`;
+          $('analyticsInsightBtn').onclick = () => switchTab('transactions');
+        }
       }
 
-      // Spending Breakdown Card (all cycle transactions grouped into 4 mutually-exclusive purpose groups)
-      const gStats = {};
-      SPENDING_GROUPS.forEach(g => { gStats[g.key] = { total: 0, count: 0 }; });
-      d.transactions.forEach(t => {
-        const gk = classifySpendingGroup(t);
-        gStats[gk].total += Number(t.nominal) || 0;
-        gStats[gk].count += 1;
-      });
-      const cycleTotal = Math.max(1, SPENDING_GROUPS.reduce((s, g) => s + gStats[g.key].total, 0));
+      // Spending Breakdown Card: By Category vs By Source
+      if (isCatMode) {
+        if (uncatCount > 0) {
+          $('analyticsReviewBanner').innerHTML = `
+            <button type="button" class="review-banner" onclick="reviewUncategorized()">
+              <span>🏷️ ${uncatCount} ${uncatCount === 1 ? 'txn needs' : 'txns need'} category (${formatRp(uncatTotal)})</span>
+              <span>Review ›</span>
+            </button>`;
+        } else {
+          $('analyticsReviewBanner').innerHTML = '';
+        }
 
-      const segHtml = SPENDING_GROUPS
-        .filter(g => gStats[g.key].total > 0)
-        .map(g => {
-          const pct = (gStats[g.key].total / cycleTotal) * 100;
-          return `<div class="seg-piece" style="width:${Math.max(3, pct).toFixed(1)}%;background:${g.color};" title="${escapeHtml(g.label)}: ${pct.toFixed(0)}%"></div>`;
+        const catTotalSum = Math.max(1, activeCatList.reduce((s, x) => s + x.total, 0));
+        const segHtml = activeCatList
+          .filter(x => x.total > 0)
+          .map(x => {
+            const pct = (x.total / catTotalSum) * 100;
+            return `<div class="seg-piece" style="width:${Math.max(3, pct).toFixed(1)}%;background:${x.cat.color};" title="${escapeHtml(x.cat.name)}: ${pct.toFixed(0)}%"></div>`;
+          }).join('');
+        $('analyticsSegBar').innerHTML = segHtml || '<div class="seg-piece" style="width:100%;background:rgba(255,255,255,0.08);"></div>';
+
+        $('analyticsGroupRows').innerHTML = activeCatList.length
+          ? activeCatList.map(x => {
+              const pct = x.total > 0 ? Math.round((x.total / catTotalSum) * 100) : 0;
+              const activeClass = state.analyticsCatFilter === x.cat.id ? ' active-row' : '';
+              const toggleKey = state.analyticsCatFilter === x.cat.id ? 'ALL' : x.cat.id;
+              return `
+                <div class="group-row${activeClass}" onclick="setAnalyticsCatFilter('${escapeHtml(toggleKey)}')" role="button" tabindex="0">
+                  <span class="cat-icon-badge" style="background:${x.cat.color}24;border:1px solid ${x.cat.color}55;">${escapeHtml(x.cat.icon)}</span>
+                  <div class="group-info">
+                    <div class="group-title">${escapeHtml(x.cat.name)}</div>
+                    <div class="group-sub">${x.count} ${x.count === 1 ? 'txn' : 'txns'} • Tap to filter</div>
+                  </div>
+                  <div class="group-right">
+                    <div class="group-amt">${formatRp(x.total)}</div>
+                    <div class="group-pct">${pct}%</div>
+                  </div>
+                </div>`;
+            }).join('')
+          : '<div class="empty-msg">No transactions recorded in this cycle yet.</div>';
+      } else {
+        $('analyticsReviewBanner').innerHTML = '';
+        const gStats = {};
+        SPENDING_GROUPS.forEach(g => { gStats[g.key] = { total: 0, count: 0 }; });
+        d.transactions.forEach(t => {
+          const gk = classifySpendingGroup(t);
+          gStats[gk].total += Number(t.nominal) || 0;
+          gStats[gk].count += 1;
+        });
+        const cycleTotal = Math.max(1, SPENDING_GROUPS.reduce((s, g) => s + gStats[g.key].total, 0));
+
+        const segHtml = SPENDING_GROUPS
+          .filter(g => gStats[g.key].total > 0)
+          .map(g => {
+            const pct = (gStats[g.key].total / cycleTotal) * 100;
+            return `<div class="seg-piece" style="width:${Math.max(3, pct).toFixed(1)}%;background:${g.color};" title="${escapeHtml(g.label)}: ${pct.toFixed(0)}%"></div>`;
+          }).join('');
+        $('analyticsSegBar').innerHTML = segHtml || '<div class="seg-piece" style="width:100%;background:rgba(255,255,255,0.08);"></div>';
+
+        $('analyticsGroupRows').innerHTML = SPENDING_GROUPS.map(g => {
+          const st = gStats[g.key];
+          const pct = st.total > 0 ? Math.round((st.total / cycleTotal) * 100) : 0;
+          const activeClass = state.analyticsFilter === g.key ? ' active-row' : '';
+          const toggleKey = state.analyticsFilter === g.key ? 'ALL' : g.key;
+          return `
+            <div class="group-row${activeClass}" onclick="setAnalyticsFilter('${toggleKey}')" role="button" tabindex="0">
+              <span class="group-dot" style="background:${g.color};"></span>
+              <div class="group-info">
+                <div class="group-title">${escapeHtml(g.label)}</div>
+                <div class="group-sub">${escapeHtml(g.sub)} • ${st.count} ${st.count === 1 ? 'txn' : 'txns'}</div>
+              </div>
+              <div class="group-right">
+                <div class="group-amt">${formatRp(st.total)}</div>
+                <div class="group-pct">${pct}%</div>
+              </div>
+            </div>`;
         }).join('');
-      $('analyticsSegBar').innerHTML = segHtml || '<div class="seg-piece" style="width:100%;background:rgba(255,255,255,0.08);"></div>';
-
-      $('analyticsGroupRows').innerHTML = SPENDING_GROUPS.map(g => {
-        const st = gStats[g.key];
-        const pct = st.total > 0 ? Math.round((st.total / cycleTotal) * 100) : 0;
-        const activeClass = state.analyticsFilter === g.key ? ' active-row' : '';
-        const toggleKey = state.analyticsFilter === g.key ? 'ALL' : g.key;
-        return `
-          <div class="group-row${activeClass}" onclick="setAnalyticsFilter('${toggleKey}')" role="button" tabindex="0">
-            <span class="group-dot" style="background:${g.color};"></span>
-            <div class="group-info">
-              <div class="group-title">${escapeHtml(g.label)}</div>
-              <div class="group-sub">${escapeHtml(g.sub)} • ${st.count} ${st.count === 1 ? 'txn' : 'txns'}</div>
-            </div>
-            <div class="group-right">
-              <div class="group-amt">${formatRp(st.total)}</div>
-              <div class="group-pct">${pct}%</div>
-            </div>
-          </div>`;
-      }).join('');
+      }
 
       // By Provider / Merchant (active > 0 rows + muted footer for Rp0 tracked providers)
       const allProvStats = getProviderStats(filtered);
@@ -3836,7 +4901,7 @@
         .filter(k => allProvStats[k].total > 0)
         .sort((a, b) => allProvStats[b].total - allProvStats[a].total);
       const zeroCoreProvs = CARD_ORDER
-        .filter(k => state.analyticsFilter === 'ALL' && allProvStats[k].total === 0)
+        .filter(k => activeKey === 'ALL' && allProvStats[k].total === 0)
         .map(k => `${BRANDS[k].label} (${formatRp(0)})`);
 
       if (activeProvs.length > 0) {
@@ -4373,14 +5438,24 @@
       btn.textContent = isAdd ? 'Add to Card Balance' : 'Subtract from Card Balance';
     });
 
+    // Category Picker modal bindings
+    $('closeCatPicker').addEventListener('click', () => $('categoryPickerModal').classList.remove('open'));
+    $('catRememberChk').addEventListener('change', (e) => {
+      $('catRuleKeywordWrap').classList.toggle('hide', !e.target.checked);
+    });
+    $('ncIcon').addEventListener('input', renderNewCatSelectors);
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Seed local goals, extra balance cards & manual top-ups right away even before auth finishes
+    // Seed local goals, extra balance cards, manual top-ups, categories & rules right away
     state.savingGoals = loadLocalGoals();
     state.balanceCards = loadLocalBalances();
     state.mainTopUps = loadLocalMainTopUps();
+    state.customCategories = loadLocalCustomCats();
+    state.categoryRules = loadLocalCatRules();
+    state.txCatOverrides = loadLocalTxOverrides();
     renderSaving();
 
     loadDashboard();
