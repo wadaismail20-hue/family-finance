@@ -515,6 +515,23 @@
       text-overflow: ellipsis;
     }
 
+    .bcard-savings-note {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.68);
+      margin-top: 4px;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bcard-savings-note strong {
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 700;
+    }
+
     .bcard-dots {
       display: flex;
       justify-content: center;
@@ -3684,22 +3701,39 @@
         state.txCatOverrides = loadLocalTxOverrides();
       }
 
+      const totalSavedFromGoals = (state.savingGoals || []).reduce((sum, g) => sum + Math.max(0, Number(g.saved) || 0), 0);
+      const totalSaved = (raw.totalSaved !== undefined || k.totalSaved !== undefined)
+        ? Math.max(0, Number(raw.totalSaved ?? k.totalSaved) || 0)
+        : totalSavedFromGoals;
+      const grossBalance = (raw.grossBalance !== undefined || k.grossBalance !== undefined)
+        ? (Number(raw.grossBalance ?? k.grossBalance) || 0)
+        : (saldoAwal - totalSpent);
+      const availableBalance = (raw.availableBalance !== undefined || k.availableBalance !== undefined)
+        ? (Number(raw.availableBalance ?? k.availableBalance) || 0)
+        : (grossBalance - totalSaved);
+
       return {
         siklusLabel: raw.siklusLabel || '',
         availableCycles: raw.availableCycles || [],
         activeCycle: raw.activeCycle || '',
         updatedAt: raw.updatedAt || '',
+        totalSaved,
+        grossBalance,
+        availableBalance,
         kpi: {
           saldoAwal,
           totalSpent,
           dailySpent,
-          sisaCash,
+          totalSaved,
+          grossBalance,
+          availableBalance,
+          sisaCash: grossBalance,
           txCount: k.txCount ?? txs.length
         },
         metrics: {
           burnRateTotal: Number(m.burnRateTotal ?? Math.round(totalSpent / daysElapsed)) || 0,
           burnRateDaily: Number(m.burnRateDaily ?? Math.round(dailySpent / daysElapsed)) || 0,
-          estDailyFromCash: Number(m.estDailyFromCash ?? Math.floor(Math.max(0, sisaCash) / Math.max(1, daysLeft))) || 0,
+          estDailyFromCash: Number(m.estDailyFromCash ?? Math.floor(Math.max(0, availableBalance) / Math.max(1, daysLeft))) || 0,
           daysElapsed,
           daysLeft,
           cycleProgressPct: Math.min(100, Math.max(0, Math.round(Number(m.cycleProgressPct) || 0))),
@@ -3854,9 +3888,49 @@
       return getCycleMainTopUps(cycle).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     }
 
+    function getTotalSavedFromGoals() {
+      return (state.savingGoals || []).reduce((sum, g) => sum + Math.max(0, Number(g.saved) || 0), 0);
+    }
+
+    function syncStateBalancesFromGoals(serverBalances) {
+      const d = state.data;
+      if (!d || !d.kpi) return;
+      const income = Number(d.kpi.saldoAwal) || 0;
+      const totalSpent = Number(d.kpi.totalSpent) || 0;
+      const hasServerSaved = serverBalances && serverBalances.totalSaved !== undefined;
+      const totalSaved = hasServerSaved
+        ? Math.max(0, Number(serverBalances.totalSaved) || 0)
+        : getTotalSavedFromGoals();
+      const grossBalance = (serverBalances && serverBalances.grossBalance !== undefined)
+        ? (Number(serverBalances.grossBalance) || 0)
+        : (income - totalSpent);
+      const availableBalance = (serverBalances && serverBalances.availableBalance !== undefined)
+        ? (Number(serverBalances.availableBalance) || 0)
+        : (grossBalance - totalSaved);
+
+      d.totalSaved = totalSaved;
+      d.grossBalance = grossBalance;
+      d.availableBalance = availableBalance;
+      d.kpi.totalSaved = totalSaved;
+      d.kpi.grossBalance = grossBalance;
+      d.kpi.availableBalance = availableBalance;
+      d.kpi.sisaCash = grossBalance;
+      if (d.metrics) {
+        d.metrics.estDailyFromCash = Math.floor(Math.max(0, availableBalance) / Math.max(1, Number(d.metrics.daysLeft) || 1));
+      }
+    }
+
     function getEffectiveMainBalance(d) {
       if (!d) return 0;
-      return (Number(d.kpi.sisaCash) || 0) + getCycleMainTopUpSum(d.activeCycle);
+      const income = Number(d.kpi && d.kpi.saldoAwal) || 0;
+      const totalSpent = Number(d.kpi && d.kpi.totalSpent) || 0;
+      const totalSaved = d.kpi && d.kpi.totalSaved !== undefined
+        ? (Number(d.kpi.totalSaved) || 0)
+        : getTotalSavedFromGoals();
+      const available = d.kpi && d.kpi.availableBalance !== undefined
+        ? (Number(d.kpi.availableBalance) || 0)
+        : (income - totalSpent - totalSaved);
+      return available + getCycleMainTopUpSum(d.activeCycle);
     }
 
     function setBalanceTopUpMode(mode) {
@@ -3877,15 +3951,19 @@
       const historyEl = $('balanceTopUpHistory');
 
       if (cardId === 'MAIN') {
-        const sheetBal = d ? (Number(d.kpi.sisaCash) || 0) : 0;
+        const grossBal = d ? (Number(d.kpi.grossBalance ?? d.kpi.sisaCash) || 0) : 0;
+        const totalSaved = d ? (Number(d.kpi.totalSaved ?? getTotalSavedFromGoals()) || 0) : 0;
+        const availBal = d ? (Number(d.kpi.availableBalance ?? (grossBal - totalSaved)) || 0) : 0;
         const cycle = d ? d.activeCycle : '';
         const entries = getCycleMainTopUps(cycle).slice().reverse();
         const manualSum = entries.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
-        const effBal = sheetBal + manualSum;
+        const effBal = availBal + manualSum;
         const cycleLabel = cycle ? (cycle === 'ALL' ? 'All Cycles' : cleanCycleLabel(cycle)) : 'Current';
 
         const syncLbl = state.mainTopUpsRemote ? 'Synced with Google Sheet.' : 'Local only (update Code.gs to sync).';
-        $('balanceTopUpMeta').textContent = `Main Balance: ${formatRp(effBal)} (Sheet ${formatRp(sheetBal)}${manualSum !== 0 ? ` ${manualSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(manualSum))}` : ''}) • ${syncLbl}`;
+        const savingsPart = totalSaved > 0 ? ` − Savings ${formatRp(totalSaved)}` : '';
+        const manualPart = manualSum !== 0 ? ` ${manualSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(manualSum))}` : '';
+        $('balanceTopUpMeta').textContent = `Available Balance: ${formatRp(effBal)} (Cash ${formatRp(grossBal)}${savingsPart}${manualPart}) • ${syncLbl}`;
 
         if (entries.length > 0) {
           const rowsHtml = entries.map(item => {
@@ -4060,9 +4138,19 @@
       if (!d) return;
 
       const extraCards = state.balanceCards || [];
-      const sheetMainBal = Number(d.kpi.sisaCash) || 0;
+      const income = Number(d.kpi.saldoAwal) || 0;
+      const totalSpent = Number(d.kpi.totalSpent) || 0;
+      const totalSaved = d.kpi.totalSaved !== undefined
+        ? (Number(d.kpi.totalSaved) || 0)
+        : getTotalSavedFromGoals();
+      const grossMainBal = d.kpi.grossBalance !== undefined
+        ? (Number(d.kpi.grossBalance) || 0)
+        : (income - totalSpent);
+      const availMainBal = d.kpi.availableBalance !== undefined
+        ? (Number(d.kpi.availableBalance) || 0)
+        : (grossMainBal - totalSaved);
       const mainTopUpSum = getCycleMainTopUpSum(d.activeCycle);
-      const mainBal = sheetMainBal + mainTopUpSum;
+      const mainBal = availMainBal + mainTopUpSum;
       const extraSum = extraCards.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
       const totalCombined = mainBal + extraSum;
       const totalCardCount = 1 + extraCards.length;
@@ -4072,8 +4160,12 @@
         ? `<span class="obs-chip">Observation Mode</span><span class="combined-balance num">Total ${formatRp(totalCombined)} • ${totalCardCount} cards</span>`
         : `<span class="obs-chip">Observation Mode</span>`;
 
+      const savingsBreakdownHtml = totalSaved > 0
+        ? `<div class="bcard-savings-note">Allocated to Savings: <strong>${formatRp(totalSaved)}</strong> • Before Savings: ${formatRp(grossMainBal + mainTopUpSum)}</div>`
+        : '';
+
       const manualBreakdownHtml = mainTopUpSum !== 0
-        ? `<div class="bcard-manual-note">Sheet ${formatRp(sheetMainBal)} ${mainTopUpSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(mainTopUpSum))}</div>`
+        ? `<div class="bcard-manual-note">Sheet ${formatRp(availMainBal)} ${mainTopUpSum >= 0 ? '+' : '−'} Manual ${formatRp(Math.abs(mainTopUpSum))}</div>`
         : '';
 
       const mainCardHtml = `
@@ -4094,8 +4186,9 @@
               </div>
             </div>
             <div class="bcard-mid">
-              <div class="bcard-label">Remaining Balance</div>
+              <div class="bcard-label">Available Balance</div>
               <div class="bcard-amount">${formatRpHeroHtml(mainBal)}</div>
+              ${savingsBreakdownHtml}
               ${manualBreakdownHtml}
             </div>
             <div class="bcard-bottom">
@@ -5929,7 +6022,7 @@
       try {
         const res = await fetchWithTimeout(apiUrl, {
           method: 'POST',
-          body: JSON.stringify({ action, token: pin, ...goalPayload })
+          body: JSON.stringify({ action, token: pin, cycle: state.activeCycle || '', ...goalPayload })
         }, 15000);
         if (res && res.ok !== false) {
           const data = res.data || res;
@@ -5937,6 +6030,11 @@
             state.savingGoals = normalizeGoals(data.savingGoals);
             state.goalsRemote = true;
             saveLocalGoals(state.savingGoals);
+          }
+          if (data && (data.totalSaved !== undefined || data.grossBalance !== undefined || data.availableBalance !== undefined)) {
+            syncStateBalancesFromGoals(data);
+          } else {
+            syncStateBalancesFromGoals();
           }
           return { ok: true, localOnly: false };
         }
@@ -5959,9 +6057,15 @@
 
       state.savingGoals = state.savingGoals.filter(g => g.id !== id);
       saveLocalGoals(state.savingGoals);
+      syncStateBalancesFromGoals();
       renderSaving();
+      renderBalanceCards();
+      renderAnalytics();
 
       const result = await sendGoalAction('deleteSavingGoal', { id });
+      renderSaving();
+      renderBalanceCards();
+      renderAnalytics();
       showToast(result.ok ? 'Goal deleted from Google Sheet.' : (result.corsPending ? 'Removal sent — syncing...' : 'Goal deleted locally.'));
     }
 
@@ -6112,11 +6216,16 @@
         state.savingGoals = [...state.savingGoals, goal];
       }
       saveLocalGoals(state.savingGoals);
+      syncStateBalancesFromGoals();
       $('goalModal').classList.remove('open');
       renderSaving();
+      renderBalanceCards();
+      renderAnalytics();
 
       const result = await sendGoalAction(isEdit ? 'updateSavingGoal' : 'addSavingGoal', goal);
       renderSaving();
+      renderBalanceCards();
+      renderAnalytics();
       showToast(result.ok
         ? (isEdit ? 'Goal updated in Google Sheet!' : 'Goal saved to Google Sheet!')
         : (result.corsPending ? 'Saved — syncing with Google Sheet...' : (isEdit ? 'Goal updated locally.' : 'Goal saved locally.')));
@@ -6138,11 +6247,16 @@
         const updated = { ...goal, saved: (Number(goal.saved) || 0) + addAmt };
         state.savingGoals = state.savingGoals.map(g => g.id === id ? updated : g);
         saveLocalGoals(state.savingGoals);
+        syncStateBalancesFromGoals();
         $('topUpModal').classList.remove('open');
         renderSaving();
+        renderBalanceCards();
+        renderAnalytics();
 
         const result = await sendGoalAction('updateSavingGoal', updated);
         renderSaving();
+        renderBalanceCards();
+        renderAnalytics();
         showToast(result.ok ? `Added ${formatRpPlain(addAmt)} & synced!` : (result.corsPending ? 'Saved — syncing with Google Sheet...' : `Added ${formatRpPlain(addAmt)} locally.`));
       }
 
